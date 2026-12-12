@@ -1,0 +1,10 @@
+<div class="us-form">
+  <label><span>O que você faz e o que quer conseguir?</span><input type="text" name="intencao" maxlength="200" autofocus></label>
+  <label><span>Atributo</span><select name="atributo">{{#each atributos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+  {{#each partesFixas}}<p class="us-nota">{{rotulo}} {{valor}}</p>{{/each}}
+  {{#if talento}}<label class="us-vivo"><input type="checkbox" name="talento" value="1"> Meu talento ajuda (+3): {{talento}}</label>{{/if}}
+  {{#if lacos.length}}<div class="us-linha"><select name="laco" aria-label="Laço envolvido"><option value="">Nenhum laço pesa</option>{{#each lacos}}<option value="{{i}}">{{alvo}} ({{nivel}})</option>{{/each}}</select>
+    <select name="direcao" aria-label="Efeito sobre a pessoa"><option value="ajudar">Isso ajuda a pessoa</option><option value="prejudicar">Isso prejudica a pessoa</option></select></div>{{/if}}
+  <div class="us-linha"><select name="modo" aria-label="Vantagem"><option value="normal">Rolagem normal</option><option value="vantagem">Vantagem</option><option value="desvantagem">Desvantagem</option></select>
+    <label class="us-linha"><span>Circunstância</span><input type="number" name="extra" value="0" min="-5" max="5"></label></div>
+</div>

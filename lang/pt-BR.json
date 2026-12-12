@@ -1,0 +1,6 @@
+{
+  "TYPES": {
+    "Actor": { "participante": "Participante", "local": "Local" },
+    "Item": { "prova": "Prova", "objeto": "Objeto", "dom": "Dom", "plano": "Plano" }
+  }
+}

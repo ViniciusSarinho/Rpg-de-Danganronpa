@@ -1,0 +1,15 @@
+<div class="us-cartao {{grau}} {{#if aplicada}}aplicada{{/if}}">
+  <header><img src="{{img}}" alt=""><div><strong>{{titulo}}</strong><span>{{nome}}</span></div></header>
+  {{#if intencao}}<p class="us-intencao">{{intencao}}</p>{{/if}}
+  <div class="us-total"><b>{{total}}</b><div><strong>{{grauNome}}</strong><small>d20: {{d20}}{{#if doisDados}} ({{#each lances}}{{#unless @first}}, {{/unless}}{{this}}{{/each}}, {{modo}}){{/if}} · bônus {{bonusTexto}}</small></div></div>
+  <ul class="us-partes">{{#each partesTexto}}<li>{{rotulo}} {{valor}}</li>{{/each}}</ul>
+  <p class="us-nota">{{grauDica}}</p>
+  {{#if insistida}}<p class="us-nota"><strong>Insistiu:</strong> se deu errado outra vez, o risco anunciado acontece.</p>{{/if}}
+  {{#if efeito}}<p class="us-efeito">{{efeito}}{{#if aplicada}} · aplicado{{/if}}</p>{{/if}}
+  <div class="us-barra">
+    <button type="button" data-us="invocar">Invocar frase (1 Fôlego)</button><button type="button" data-us="rerrolar">Rolar de novo (1 Fôlego)</button>
+    {{#if podeInsistir}}<button type="button" data-us="insistir">Insistir (+1 Pressão)</button>{{/if}}
+    {{#if julgamento}}<button type="button" data-us="gm-julgamento">Aplicar ao Julgamento</button>{{/if}}
+    {{#if plano}}<button type="button" data-us="gm-pistas">Criar pistas</button>{{/if}}
+  </div>
+</div>

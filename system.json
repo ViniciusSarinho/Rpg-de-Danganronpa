@@ -1,0 +1,22 @@
+{
+  "id": "ultimo-sinal",
+  "title": "Último Sinal",
+  "description": "RPG de interpretação, mistério e julgamento em d20. Um elenco de prodígios preso num lugar fechado, um Anfitrião cruel e crimes que a turma precisa resolver.",
+  "version": "0.1.0",
+  "compatibility": { "minimum": "12", "verified": "13" },
+  "esmodules": ["scripts/ultimo-sinal.mjs"],
+  "styles": ["styles/ultimo-sinal.css"],
+  "languages": [
+    { "lang": "pt-BR", "name": "Português (Brasil)", "path": "lang/pt-BR.json" },
+    { "lang": "en", "name": "English", "path": "lang/pt-BR.json" }
+  ],
+  "documentTypes": {
+    "Actor": { "participante": {}, "local": {} },
+    "Item": { "prova": {}, "objeto": {}, "dom": {}, "plano": {} }
+  },
+  "socket": true,
+  "initiative": "1d20 + @atributos.faro",
+  "grid": { "distance": 1, "units": "m" },
+  "primaryTokenAttribute": "folego",
+  "secondaryTokenAttribute": "pressao"
+}

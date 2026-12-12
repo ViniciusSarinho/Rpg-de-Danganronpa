@@ -1,0 +1,47 @@
+<div class="us-ficha">
+  <div class="us-fases">
+    <strong>Capítulo {{e.capitulo}}</strong>
+    {{#each fases}}<button type="button" data-action="fase" data-fase="{{id}}" class="{{#if ativa}}ativa{{/if}}" {{#unless ../narra}}disabled{{/unless}}>{{nome}}</button>{{/each}}
+  </div>
+  <p class="us-nota">{{faseAtual.dica}}</p>
+  <section class="us-relogios">
+    {{#each relogios}}
+    <div class="us-relogio {{id}} {{#if cheio}}estourou{{/if}}"><span>{{nome}} <small>{{valor}}/{{max}}</small></span>
+      <div>{{> "systems/ultimo-sinal/templates/pontos.hbs" pontos=pontos acao="relogio" id=id rotulo=nome}}</div>
+      {{#if ../narra}}{{#if extra}}<button type="button" class="us-mini" data-action="apagarRelogio" data-id="{{id}}" aria-label="Apagar {{nome}}"><i class="fa-solid fa-trash"></i></button>{{/if}}{{/if}}</div>
+    {{/each}}
+    {{#if narra}}<button type="button" data-action="novoRelogio"><i class="fa-solid fa-plus"></i> Novo relógio</button>{{/if}}
+  </section>
+  <h3>Perguntas do caso</h3>
+  <div>
+  {{#each perguntas}}
+  <div class="us-pergunta {{#if fechada}}fechada{{/if}}"><div class="us-linha"><strong>{{nome}}</strong><div>{{> "systems/ultimo-sinal/templates/pontos.hbs" pontos=pontos acao="marca" id=id rotulo=nome}}</div>
+    {{#if ../narra}}{{#if fechada}}<button type="button" data-action="responder" data-id="{{id}}">Confirmar a verdade</button>{{/if}}{{/if}}</div>
+    {{#if resposta}}<p>{{resposta}}</p>{{/if}}</div>
+  {{/each}}
+  </div>
+  <div class="us-tese">{{#if e.tese}}<p>“{{e.tese.texto}}”</p><small>Tese de {{e.tese.por}}</small>{{else}}<p class="us-vazio">Nenhuma tese em debate.</p>{{/if}}
+    <button type="button" data-action="tese"><i class="fa-solid fa-bullhorn"></i> Declarar tese</button></div>
+  {{#if e.provas.length}}<h3>Provas na mesa</h3>
+  <ul class="us-lista">{{#each e.provas}}<li><img src="{{img}}" alt=""><div><strong>{{nome}}</strong> <em>por {{por}}</em><p>{{descricao}}</p></div></li>{{/each}}</ul>{{/if}}
+  <h3>Votação</h3>
+  {{#if aberta}}
+    <p class="us-nota">{{votaram}} de {{eleitores}} votaram. Os votos aparecem quando quem narra encerrar.</p>
+    {{#each urnas}}<label class="us-linha us-urna"><span>{{nome}} vota em</span><select data-eleitor="{{id}}"><option value="">Escolha</option>{{#each alvos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>{{/each}}
+  {{else}}{{#if revelada}}
+    <ul class="us-votos">{{#each resultado}}<li><strong>{{n}}</strong> {{nome}}</li>{{else}}<li>Ninguém votou.</li>{{/each}}</ul>
+    <p>{{#if escolhido}}A turma acusa <strong>{{escolhido}}</strong>.{{else}}Sem maioria: ninguém é acusado.{{/if}}</p>
+  {{else}}<p class="us-vazio">Fechada.</p>{{/if}}{{/if}}
+  {{#if narra}}
+  <fieldset class="us-narra"><legend>Ferramentas de quem narra</legend>
+    <div class="us-barra">
+      {{#if aberta}}<button type="button" data-action="votacao" data-para="revelada">Encerrar e revelar votos</button>{{else}}<button type="button" data-action="votacao" data-para="aberta">Abrir votação</button>{{/if}}
+      <button type="button" data-action="limparCaso">Zerar o caso</button>
+      <button type="button" data-action="proximoCapitulo">Próximo capítulo</button>
+    </div>
+    <div class="us-barra">{{#each sorteios}}<button type="button" data-action="sortear" data-tipo="{{id}}"><i class="fa-solid fa-shuffle"></i> {{nome}}</button>{{/each}}
+      <button type="button" data-action="ambiente"><i class="fa-solid fa-house"></i> Gerar ambiente</button>
+      <button type="button" data-action="importar"><i class="fa-solid fa-book"></i> Importar livro, dons e tabelas</button></div>
+  </fieldset>
+  {{/if}}
+</div>

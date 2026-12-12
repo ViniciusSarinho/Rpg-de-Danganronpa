@@ -1,0 +1,97 @@
+<div class="us-ficha">
+  <header class="us-topo">
+    <button type="button" class="us-retrato" data-action="trocarImagem" aria-label="Trocar imagem"><img src="{{doc.img}}" alt="{{doc.name}}"></button>
+    <div class="us-identidade">
+      <input class="us-nome" type="text" name="name" value="{{doc.name}}" placeholder="Nome" aria-label="Nome">
+      {{#if completo}}
+      <div class="us-linha us-voz">
+        <input type="text" name="system.pronomes" value="{{s.pronomes}}" placeholder="Pronomes" aria-label="Pronomes">
+        <input type="text" name="system.voz" value="{{s.voz}}" placeholder="Voz, gesto ou mania que a mesa reconhece" aria-label="Voz ou gesto">
+      </div>
+      <div class="us-trilhas">
+        <div class="us-trilha folego"><span>{{nomeFolego}}</span><div>{{> "systems/ultimo-sinal/templates/pontos.hbs" pontos=folego acao="ponto" campo="system.folego.value" rotulo=nomeFolego}}</div></div>
+        <div class="us-trilha pressao"><span>Pressão</span><div>{{> "systems/ultimo-sinal/templates/pontos.hbs" pontos=pressao acao="ponto" campo="system.pressao.value" rotulo="Pressão"}}</div>
+          {{#if editavel}}<button type="button" class="us-mini" data-action="pressaoMais" title="Ganhar 1 de Pressão. No máximo, dispara o Colapso.">+1</button>{{/if}}</div>
+      </div>
+      <div class="us-condicoes">
+        {{#each condicoes}}<button type="button" data-action="condicao" data-condicao="{{id}}" class="us-etiqueta {{#if ligada}}ligada{{/if}}" title="{{dica}}" aria-pressed="{{#if ligada}}true{{else}}false{{/if}}">{{nome}}</button>{{/each}}
+        <label class="us-vivo"><input type="checkbox" name="system.vivo" {{checked s.vivo}}> Em jogo</label>
+      </div>
+      {{else}}
+      <p><strong>{{s.frases.talento}}</strong></p><p>{{s.frases.fachada}}</p>
+      {{/if}}
+    </div>
+  </header>
+  {{#if completo}}
+  <div class="us-atributos">
+    {{#each atributos}}
+    <div class="us-atributo">
+      <button type="button" data-action="rolar" data-atributo="{{id}}" title="{{dica}}"><i class="fa-solid {{icone}}"></i> {{nome}}</button>
+      <input type="number" name="system.atributos.{{id}}" value="{{base}}" min="-1" max="4" aria-label="{{nome}}">
+      {{#if pesa}}<small>agora {{atual}}</small>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+  <nav class="us-abas tabs">
+    {{#each abas}}<a class="{{ativa}}" data-action="tab" data-group="principal" data-tab="{{id}}">{{nome}}</a>{{/each}}
+  </nav>
+  <div class="us-corpo">
+    <section class="tab {{ativa.pessoa}}" data-group="principal" data-tab="pessoa">
+      <div class="us-barra">
+        {{#if editavel}}<button type="button" data-action="sortear"><i class="fa-solid fa-shuffle"></i> Sortear frases vazias</button>{{/if}}
+        {{#if narra}}<button type="button" data-action="complicar"><i class="fa-solid fa-hand-holding"></i> Oferecer complicação</button>{{/if}}
+      </div>
+      {{#each frases}}
+      <label class="us-frase"><span>{{nome}}</span><textarea name="system.frases.{{id}}" rows="2" placeholder="{{dica}}">{{valor}}</textarea></label>
+      {{/each}}
+      <h3>Dons {{#if editavel}}<button type="button" class="us-mini" data-action="criarItem" data-tipo="dom">Novo</button>{{/if}}</h3>
+      <ul class="us-lista">
+        {{#each dons}}
+        <li class="draggable" data-item-id="{{id}}"><button type="button" class="us-ponto {{#unless system.usado}}cheio{{/unless}}" data-action="usarDom" aria-label="Marcar uso de {{name}}" title="Uma vez por capítulo"></button>
+          <div><a data-action="abrirItem">{{name}}</a> <em>{{system.gatilho}}</em><p>{{system.descricao}}</p></div>
+          {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">Arraste dois dons da aba Itens para cá.</li>{{/each}}
+      </ul>
+    </section>
+    <section class="tab {{ativa.lacos}}" data-group="principal" data-tab="lacos">
+      <p class="us-nota">De -3 (inimizade) a +3 (confiança total). O nível soma quando você ajuda essa pessoa e subtrai quando a prejudica.</p>
+      {{#each s.lacos}}
+      <div class="us-laco">
+        <input type="text" name="system.lacos.{{@index}}.alvo" value="{{alvo}}" placeholder="Com quem" aria-label="Com quem">
+        <input type="number" name="system.lacos.{{@index}}.nivel" value="{{nivel}}" min="-3" max="3" aria-label="Nível do laço">
+        <input type="text" name="system.lacos.{{@index}}.frase" value="{{frase}}" placeholder="O que essa pessoa é para você" aria-label="Frase do laço">
+        {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarLaco" data-i="{{@index}}" aria-label="Apagar laço"><i class="fa-solid fa-trash"></i></button>{{/if}}
+      </div>
+      {{else}}<p class="us-vazio">Nenhum laço ainda. Comece com dois: alguém de quem você gostou e alguém que te incomoda.</p>{{/each}}
+      {{#if editavel}}<div class="us-barra"><button type="button" data-action="novoLaco"><i class="fa-solid fa-plus"></i> Novo laço</button></div>{{/if}}
+    </section>
+    <section class="tab {{ativa.provas}}" data-group="principal" data-tab="provas">
+      <h3>Provas</h3>
+      <ul class="us-lista">
+        {{#each provas}}
+        <li class="draggable {{#if usada}}usada{{/if}}" data-item-id="{{item.id}}"><img src="{{item.img}}" alt="">
+          <div><a data-action="abrirItem">{{item.name}}</a> <em>{{pilar}} · força {{item.system.forca}}{{#if usada}} · já apresentada{{/if}}</em><p>{{item.system.descricao}}</p></div>
+          {{#if ../editavel}}{{#unless usada}}<button type="button" data-action="argumentar">Usar no Julgamento</button>{{/unless}}
+          <button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{item.name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">As provas que você encontrar aparecem aqui.</li>{{/each}}
+      </ul>
+      {{#if editavel}}<div class="us-barra"><button type="button" data-action="argumentar"><i class="fa-solid fa-comment"></i> Argumentar sem prova</button></div>{{/if}}
+      <h3>Objetos {{#if editavel}}<button type="button" class="us-mini" data-action="criarItem" data-tipo="objeto">Novo</button>{{/if}}</h3>
+      <ul class="us-lista">
+        {{#each objetos}}<li class="draggable" data-item-id="{{id}}"><img src="{{img}}" alt=""><div><a data-action="abrirItem">{{name}}</a><p>{{system.uso}}</p></div>
+          {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">Bolsos vazios.</li>{{/each}}
+      </ul>
+      <h3>Plano {{#if editavel}}<button type="button" class="us-mini" data-action="criarItem" data-tipo="plano">Novo</button>{{/if}}</h3>
+      <ul class="us-lista">
+        {{#each planos}}<li data-item-id="{{id}}"><img src="{{img}}" alt=""><div><a data-action="abrirItem">{{name}}</a></div>
+          {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">Só para quem aceitou ser culpado neste capítulo.</li>{{/each}}
+      </ul>
+    </section>
+    <section class="tab {{ativa.diario}}" data-group="principal" data-tab="diario">
+      <textarea class="us-diario" name="system.diario" aria-label="Diário" placeholder="Suspeitas, horários, quem estava onde, o que ainda dói.">{{s.diario}}</textarea>
+    </section>
+  </div>
+  {{/if}}
+</div>

@@ -1,0 +1,7 @@
+<div class="us-form">
+  {{#if prova}}<p class="us-nota">{{prova.system.descricao}}</p>{{/if}}
+  <label><span>Que pergunta do caso isso ajuda a fechar?</span><select name="pergunta">{{#each perguntas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+  <label><span>Como você entra no debate?</span><select name="acao">
+    <option value="objecao">Objeção: isto contradiz o que foi dito (Razão)</option><option value="apoio">Apoio: isto confirma o que foi dito (Razão)</option>
+    <option value="leitura">Leitura: a pessoa reagiu de um jeito estranho (Faro)</option><option value="apelo">Apelo: peço a verdade, de coração aberto (Coração)</option></select></label>
+</div>

@@ -1,0 +1,44 @@
+<div class="us-ficha us-item-ficha">
+  <header class="us-topo">
+    <button type="button" class="us-retrato" data-action="trocarImagem" aria-label="Trocar imagem"><img src="{{doc.img}}" alt="{{doc.name}}"></button>
+    <div class="us-identidade"><input class="us-nome" type="text" name="name" value="{{doc.name}}" aria-label="Nome"></div>
+  </header>
+  {{#if ehProva}}
+  <div class="us-tres">
+    <label><span>Pilar</span><select name="system.pilar">{{#each pilares}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <label><span>Força</span><select name="system.forca" data-dtype="Number">{{#each forcas}}<option value="{{n}}" {{#if sel}}selected{{/if}}>{{n}} · {{nome}}</option>{{/each}}</select></label>
+    <label><span>Situação</span><select name="system.estado">{{#each estados}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+  </div>
+  <label class="us-frase"><span>O que se percebe</span><textarea name="system.descricao" rows="4" placeholder="Só fatos. A conclusão é da turma.">{{s.descricao}}</textarea></label>
+  <label class="us-frase"><span>Onde foi achada</span><input type="text" name="system.onde" value="{{s.onde}}"></label>
+  {{#if narra}}<fieldset class="us-narra"><legend>Só quem narra</legend>
+    <label class="us-frase"><span>O que isso prova de verdade</span><textarea name="system.verdade" rows="3">{{s.verdade}}</textarea></label>
+    <label class="us-vivo"><input type="checkbox" name="system.essencial" {{checked s.essencial}}> Pista essencial: quem procurar no lugar certo acha, sem depender do dado</label></fieldset>{{/if}}
+  {{/if}}
+  {{#if ehObjeto}}
+  <label class="us-frase"><span>Como é</span><textarea name="system.descricao" rows="3">{{s.descricao}}</textarea></label>
+  <label class="us-frase"><span>Para que serve</span><textarea name="system.uso" rows="3">{{s.uso}}</textarea></label>
+  <label class="us-linha"><span>Perigo (0 a 3)</span><select name="system.perigo" data-dtype="Number">{{#each perigos}}<option value="{{n}}" {{#if sel}}selected{{/if}}>{{n}}</option>{{/each}}</select></label>
+  {{/if}}
+  {{#if ehDom}}
+  <label class="us-frase"><span>Quando</span><input type="text" name="system.gatilho" value="{{s.gatilho}}"></label>
+  <label class="us-frase"><span>O que acontece</span><textarea name="system.descricao" rows="4">{{s.descricao}}</textarea></label>
+  <label class="us-vivo"><input type="checkbox" name="system.usado" {{checked s.usado}}> Usado neste capítulo</label>
+  {{/if}}
+  {{#if ehPlano}}
+  <div class="us-tres dois">
+    <label><span>Contra quem</span><input type="text" name="system.alvo" value="{{s.alvo}}"></label>
+    <label><span>Por quê</span><input type="text" name="system.motivo" value="{{s.motivo}}"></label>
+  </div>
+  {{#each passos}}
+  <fieldset><legend>{{nome}}</legend>
+    <textarea name="system.{{id}}.texto" rows="2" placeholder="{{dica}}" aria-label="{{nome}}">{{texto}}</textarea>
+    <div class="us-linha"><select name="system.{{id}}.atributo" aria-label="Atributo de {{nome}}">{{#each atributos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+      <button type="button" data-action="rolarPilar" data-pilar="{{id}}"><i class="fa-solid fa-dice-d20"></i> Rolar</button>{{#if pistas}}<span>{{pistas}} pista(s)</span>{{/if}}</div>
+  </fieldset>
+  {{/each}}
+  <label class="us-frase"><span>Último gesto da vítima</span><textarea name="system.gesto" rows="2" placeholder="Quem interpreta a vítima escolhe: uma pista verdadeira, mas incompleta">{{s.gesto}}</textarea></label>
+  {{#if narra}}<fieldset class="us-narra"><legend>Só quem narra</legend><div class="us-barra"><label class="us-vivo"><input type="checkbox" name="system.aprovado" {{checked s.aprovado}}> Plano aprovado</label>
+    <button type="button" data-action="pistasFixas">Criar pistas do motivo e do gesto</button></div></fieldset>{{/if}}
+  {{/if}}
+</div>

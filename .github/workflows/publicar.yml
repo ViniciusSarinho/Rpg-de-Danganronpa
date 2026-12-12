@@ -1,0 +1,37 @@
+# Confere cada envio. Uma etiqueta como v0.1.0 também publica a versão para instalar no Foundry.
+name: Conferir e publicar
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: for f in scripts/*.mjs; do node --check "$f"; done
+      - run: node --test testes/regras.test.mjs
+      - name: O livro.json está em dia com livro/*.md
+        run: node ferramentas/montar.mjs && git diff --exit-code livro.json
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: conferir
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node ferramentas/pacote.mjs "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+      - run: cd dist/pacote && zip -r ../ultimo-sinal.zip .
+      - run: gh release create "$GITHUB_REF_NAME" dist/system.json dist/ultimo-sinal.zip --title "Último Sinal $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
