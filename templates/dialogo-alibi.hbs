@@ -1,0 +1,8 @@
+<div class="us-form"><div class="us-tres dois">
+  <label><span>Quem conta a história</span><select name="conta">{{#each pessoas}}<option value="{{id}}">{{nome}}</option>{{/each}}</select></label>
+  <label><span>Quem investiga</span><select name="investiga">{{#each pessoas}}<option value="{{id}}" {{#if @last}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+  <label><span>A história é</span><select name="verdade"><option value="sim">Verdade (Persuasão)</option><option value="nao">Mentira (Enganação)</option></select></label>
+  <label><span>Investiga com</span><select name="pericia"><option value="lerPessoas">Ler Pessoas</option><option value="persuasao">Persuasão</option><option value="intimidacao">Intimidação</option></select></label>
+  <label><span>Bônus de quem conta</span><input type="number" name="extraConta" value="0"></label>
+  <label><span>Bônus de quem investiga</span><input type="number" name="extraInvestiga" value="0"></label></div>
+  <p class="us-nota">Só você vê os números. A mesa vê apenas se a pessoa acreditou ou pode decidir.</p></div>

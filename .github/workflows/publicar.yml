@@ -1,4 +1,4 @@
-# Confere cada envio. Uma etiqueta como v0.1.0 também publica a versão para instalar no Foundry.
+# Confere cada envio. Uma etiqueta como v0.2.0 também publica a versão para instalar no Foundry.
 name: Conferir e publicar
 on:
   push:
@@ -17,8 +17,8 @@ jobs:
           node-version: 22
       - run: for f in scripts/*.mjs; do node --check "$f"; done
       - run: node --test testes/regras.test.mjs
-      - name: O livro.json está em dia com livro/*.md
-        run: node ferramentas/montar.mjs && git diff --exit-code livro.json
+      - name: O sumário, o livro.json e o conteudo.json estão em dia com livro/*.md
+        run: node ferramentas/montar.mjs && git diff --exit-code livro livro.json conteudo.json
   publicar:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: conferir
@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - run: node ferramentas/pacote.mjs "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
-      - run: cd dist/pacote && zip -r ../ultimo-sinal.zip .
-      - run: gh release create "$GITHUB_REF_NAME" dist/system.json dist/ultimo-sinal.zip --title "Último Sinal $GITHUB_REF_NAME" --generate-notes
+      - run: cd dist/pacote && zip -r ../danganronpa-rpg.zip .
+      - run: gh release create "$GITHUB_REF_NAME" dist/system.json dist/danganronpa-rpg.zip --title "Danganronpa RPG $GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

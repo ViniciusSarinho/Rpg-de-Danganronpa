@@ -1,18 +1,19 @@
-import { ATRIBUTOS, CAMINHO, CONDICOES, FRASES, ID, PERGUNTAS, PILARES, compat } from "./config.mjs";
-import { sortearPersonagem } from "./conteudo.mjs";
-import { criarPistas, mudarPressao, oferecerComplicacao, perguntar, rolar } from "./rolagem.mjs";
-import { LIMITES } from "./regras.mjs";
+import { AJUDAS, ATRIBUTOS, CAMINHO, CONDICOES, DOSSIE, FRASES, GESTOS, ID, MONOKUBS, NIVEIS_PERICIA, PERICIAS, PILARES, PROTEGE, TIPOS_DESESPERO, TIPOS_PISTA, TRAVESSURAS, compat } from "./config.mjs";
+import { conteudo, criarPistasDoCaso, dificuldadesDoPlano, sortearPersonagem } from "./conteudo.mjs";
+import { abrirAlivio, avisar, ganharDesespero, mudarEsperanca, oferecerComplicacao, perguntar, rolar, sinal } from "./rolagem.mjs";
+import { LIMITES, faixaDeDesespero, limitar, pisoDoCapitulo } from "./regras.mjs";
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 
 const pontos = (valor, max) => Array.from({ length: max }, (_, i) => ({ n: i + 1, cheio: i < valor }));
 const opcoes = (mapa, atual) => Object.entries(mapa).map(([id, v]) => ({ id, nome: v.nome ?? v, sel: id === atual }));
+const NIVEIS_LACO = { 3: "Elo", 2: "Amizade", 1: "Simpatia", 0: "Conhecidos", "-1": "Incômodo", "-2": "Rivalidade", "-3": "Ódio" };
 
 /** Comportamento comum às fichas: troca de imagem, pontos clicáveis e listas no formulário. */
 const Base = classe => class extends HandlebarsApplicationMixin(classe) {
   static DEFAULT_OPTIONS = {
-    classes: ["ultimo-sinal"], window: { resizable: true },
+    classes: ["danganronpa-rpg"], window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
       trocarImagem() {
@@ -64,36 +65,49 @@ const Base = classe => class extends HandlebarsApplicationMixin(classe) {
   }
 };
 
+const itemDe = (ficha, alvo) => ficha.document.items.get(alvo.closest("[data-item-id]")?.dataset.itemId);
 const acoesDeItem = {
   async criarItem(_e, alvo) {
     const type = alvo.dataset.tipo;
-    const nomes = { prova: "Nova prova", objeto: "Novo objeto", dom: "Novo dom", plano: "Plano" };
+    const nomes = { prova: "Nova pista", objeto: "Novo objeto", dom: "Novo dom", plano: "Plano" };
     const [item] = await this.document.createEmbeddedDocuments("Item", [{ name: nomes[type], type }]);
     item.sheet.render(true);
   },
-  abrirItem(_e, alvo) { this.document.items.get(alvo.closest("[data-item-id]").dataset.itemId)?.sheet.render(true); },
+  abrirItem(_e, alvo) { itemDe(this, alvo)?.sheet.render(true); },
   async apagarItem(_e, alvo) {
-    const item = this.document.items.get(alvo.closest("[data-item-id]").dataset.itemId);
-    if (item && await DialogV2.confirm({ window: { title: "Apagar" }, content: `<p>Apagar este item da ficha?</p>`, rejectClose: false })) await item.delete();
+    const item = itemDe(this, alvo);
+    if (item && await DialogV2.confirm({ window: { title: "Apagar" }, content: "<p>Apagar este item da ficha?</p>", rejectClose: false })) await item.delete();
   }
 };
 
-export class FichaParticipante extends Base(ActorSheetV2) {
+export class FichaAluno extends Base(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["us-participante"], position: { width: 720, height: 760 },
+    classes: ["us-aluno"], position: { width: 780, height: 800 },
     actions: {
       ...acoesDeItem,
-      rolar(_e, alvo) { return rolar(this.document, alvo.dataset.atributo); },
+      rolar(_e, alvo) { return this.document.isOwner && rolar(this.document, { atributo: alvo.dataset.atributo }); },
+      rolarPericia(_e, alvo) { return this.document.isOwner && rolar(this.document, { pericia: alvo.dataset.pericia }); },
       condicao(_e, alvo) {
         if (!this.isEditable) return;
         const c = `system.condicoes.${alvo.dataset.condicao}`;
         return this.document.update({ [c]: !foundry.utils.getProperty(this.document, c) });
       },
-      pressaoMais() { return this.isEditable && mudarPressao(this.document, 1); },
-      pressaoMenos() { return this.isEditable && mudarPressao(this.document, -1); },
+      desespero() { return this.isEditable && ganharDesespero(this.document); },
+      aliviar() { return this.isEditable && abrirAlivio(this.document); },
+      /** Cenas entre personagens rendem no máximo 2 de Esperança por sessão. */
+      async cena() {
+        if (!this.isEditable) return;
+        const s = this.document.system;
+        if (s.cenas >= 2) return ui.notifications.warn("Esta pessoa já ganhou 2 de Esperança com cenas nesta sessão.");
+        const r = await perguntar("Como terminou a cena?", "dialogo-cena", {}, "Ganhar 1 de Esperança", "fa-solid fa-sun");
+        if (!r?.resultado) return;
+        await this.document.update({ "system.cenas": s.cenas + 1 });
+        await mudarEsperanca(this.document, 1);
+        await avisar(this.document.name, `${r.resultado === "nao" ? "Pediu algo importante e ouviu um não" : "Cedeu algo que custava"}: ganha 1 de Esperança. Cada um decide se o laço sobe, desce ou fica igual.`, { ator: this.document });
+      },
       novoLaco() {
         const lacos = this.document.system.toObject().lacos;
-        return this.document.update({ "system.lacos": [...lacos, { alvo: "", nivel: 0, frase: "" }] });
+        return this.document.update({ "system.lacos": [...lacos, { alvo: "", nivel: 0, frase: "", passado: "" }] });
       },
       apagarLaco(_e, alvo) {
         const lacos = this.document.system.toObject().lacos;
@@ -109,67 +123,89 @@ export class FichaParticipante extends Base(ActorSheetV2) {
       },
       complicar() { return oferecerComplicacao(this.document); },
       usarDom(_e, alvo) {
-        const item = this.document.items.get(alvo.closest("[data-item-id]").dataset.itemId);
-        return item?.update({ "system.usado": !item.system.usado });
+        const item = itemDe(this, alvo);
+        return this.isEditable && item?.update({ "system.usado": !item.system.usado });
       },
-      async argumentar(_e, alvo) {
-        const prova = this.document.items.get(alvo.closest("[data-item-id]")?.dataset.itemId);
-        const r = await perguntar(prova ? `Usar ${prova.name}` : "Argumentar sem prova", "dialogo-argumento", {
-          perguntas: PERGUNTAS.map(p => ({ ...p, sel: p.pilar === prova?.system.pilar })), prova
-        }, "Falar");
-        if (!r) return;
-        const titulo = { objecao: "Objeção", apoio: "Apoio", apelo: "Apelo", leitura: "Leitura" }[r.acao];
-        const atributo = { objecao: "razao", apoio: "razao", apelo: "coracao", leitura: "faro" }[r.acao];
-        const feito = await rolar(this.document, atributo, {
-          titulo, partesFixas: prova ? [{ rotulo: prova.name, valor: prova.system.forca }] : [],
-          contexto: { tipo: "julgamento", pergunta: r.pergunta, prova: prova?.uuid ?? null }
-        });
-        if (feito && prova) {
-          await prova.update({ "system.estado": "apresentada" });
-          game.ultimoSinal.mesa.pedir("apresentar", { nome: prova.name, img: prova.img, descricao: prova.system.descricao, por: this.document.name });
-        }
+      async monomono() {
+        if (!this.isEditable) return;
+        if (this.document.system.moedas < 1) return ui.notifications.warn("Sem Monocoins. Procure os Monokumas escondidos.");
+        const roll = await new Roll("1d20").evaluate(), nome = conteudo.presentes[roll.total - 1];
+        await this.document.update({ "system.moedas": this.document.system.moedas - 1 });
+        await this.document.createEmbeddedDocuments("Item", [{ name: nome, type: "objeto", system: { uso: "Presente da Máquina MonoMono" } }]);
+        await avisar("Máquina MonoMono", `${this.document.name} tirou ${roll.total}: ${nome}.`, { ator: this.document });
+      },
+      async cortar(_e, alvo) {
+        const prova = itemDe(this, alvo);
+        if (prova) return game.danganronpa.cortarCom(this.document, prova);
+      },
+      /** Atrapalhar rende 1 ponto; ajudar custa. */
+      async monokub(_e, alvo) {
+        if (!this.isEditable) return;
+        const { tipo, id } = alvo.dataset, a = this.document, m = a.system.monokub, proprio = MONOKUBS[m.qual];
+        const acao = id === "exisal" ? { nome: "Exisal", texto: "Chama um robô gigante. Ele move, bloqueia ou abre algo impossível. Uma vez por campanha.", custo: LIMITES.pontosMonokub }
+          : id === "proprio" ? proprio?.[tipo] : (tipo === "ajuda" ? AJUDAS : TRAVESSURAS)[id];
+        if (!acao) return;
+        if (tipo === "ajuda" && m.pontos < acao.custo) return ui.notifications.warn(`Faltam pontos: ${acao.nome} custa ${acao.custo}. Atrapalhe alguém antes.`);
+        const muda = { "system.monokub.pontos": limitar(m.pontos + (tipo === "ajuda" ? -acao.custo : 1), 0, LIMITES.pontosMonokub) };
+        if (id === "lembranca") muda["system.monokub.lembrancas"] = limitar(m.lembrancas + 1, 0, 3);
+        await a.update(muda);
+        await avisar(`${proprio?.nome ?? a.name}: ${acao.nome}`, `${acao.texto} ${tipo === "ajuda" ? `Gasta ${acao.custo}.` : "Ganha 1 ponto."}`, { ator: a });
       }
     }
   };
-  static PARTS = { ficha: { template: `${CAMINHO}/participante.hbs`, scrollable: [".us-corpo"] } };
-  tabGroups = { principal: "pessoa" };
+  static PARTS = { ficha: { template: `${CAMINHO}/aluno.hbs`, scrollable: [".us-corpo"] } };
+  tabGroups = { principal: "pericias" };
 
   async _prepareContext(options) {
     const c = await super._prepareContext(options);
     const { system: s, items } = this.document;
+    const abas = { pericias: "Perícias", pessoa: "Quem é", dossie: "Dossiê", lacos: "Laços", provas: "Balas e itens", diario: "Diário", ...(s.vivo ? {} : { monokub: "Monokub" }) };
+    if (!abas[this.tabGroups.principal]) this.tabGroups.principal = "pericias";
     const aba = this.tabGroups.principal;
-    const abas = { pessoa: "Pessoa", lacos: "Laços", provas: "Provas e objetos", diario: "Diário" };
     const doTipo = t => items.filter(i => i.type === t).sort((a, b) => a.sort - b.sort);
+    const kub = MONOKUBS[s.monokub.qual], piso = pisoDoCapitulo(game.danganronpa.mesa.estado.capitulo);
+    const lista = (mapa, tipo) => Object.entries(mapa).map(([id, x]) => ({ id, tipo, ...x }));
     return {
       ...c,
       // Quem só tem permissão limitada vê o que a turma veria: rosto, talento e fachada.
       completo: game.user.isGM || this.document.testUserPermission(game.user, "OBSERVER"),
       abas: Object.entries(abas).map(([id, nome]) => ({ id, nome, ativa: id === aba ? "active" : "" })),
       ativa: Object.fromEntries(Object.keys(abas).map(id => [id, id === aba ? "active" : ""])),
-      atributos: Object.entries(ATRIBUTOS).map(([id, a]) => ({ id, ...a, base: s.atributos[id], atual: s.atributoAtual(id), pesa: s.atributoAtual(id) !== s.atributos[id] })),
+      atributos: Object.entries(ATRIBUTOS).map(([id, a]) => ({
+        id, ...a, base: s.atributos[id], atual: sinal(s.atributoAtual(id)), pesa: s.atributoAtual(id) !== s.atributos[id],
+        pericias: Object.entries(PERICIAS).filter(([, p]) => p.atributo === id).map(([pid, p]) => ({
+          id: pid, nome: p.nome, dica: p.dica, total: sinal(s.totalPericia(pid)), nivel: NIVEIS_PERICIA[s.pericias[pid]], treinada: s.pericias[pid] > 0, pontos: pontos(s.pericias[pid], 2)
+        }))
+      })),
       frases: Object.entries(FRASES).map(([id, fr]) => ({ id, ...fr, valor: s.frases[id] })),
-      condicoes: Object.entries(CONDICOES).map(([id, x]) => ({ id, nome: x.nome, dica: `-2 em ${ATRIBUTOS[x.atributo].nome}`, ligada: s.condicoes[id] })),
-      folego: pontos(s.folego.value, LIMITES.folegoMax), pressao: pontos(s.pressao.value, LIMITES.pressaoMax),
-      nomeFolego: s.vivo ? "Fôlego" : "Ecos",
-      provas: doTipo("prova").map(i => ({ item: i, pilar: PILARES[i.system.pilar], usada: i.system.estado === "apresentada" })),
-      objetos: doTipo("objeto"), dons: doTipo("dom"), planos: doTipo("plano")
+      dossie: Object.entries(DOSSIE).map(([id, nome]) => ({ id, nome, valor: s.dossie[id] })),
+      condicoes: Object.entries(CONDICOES).map(([id, x]) => ({ id, nome: x.nome, dica: x.atributo ? `-2 em ${ATRIBUTOS[x.atributo].nome}` : "Não age nem percebe", ligada: s.condicoes[id] })),
+      esperanca: pontos(s.esperanca.value, LIMITES.esperancaMax), desespero: pontos(s.desespero.value, LIMITES.desesperoMax),
+      faixa: faixaDeDesespero(s.desespero.value), tipos: opcoes(TIPOS_DESESPERO, s.tipoDesespero), tipo: TIPOS_DESESPERO[s.tipoDesespero],
+      alivio: `${s.alivio.usado} de ${LIMITES.alivioPorCapitulo} de alívio usado neste capítulo. Mínimo: ${piso}.`,
+      lacos: s.lacos.map(l => ({ ...l, niveis: [3, 2, 1, 0, -1, -2, -3].map(n => ({ n, nome: `${sinal(n)} ${NIVEIS_LACO[n]}`, sel: n === l.nivel })) })),
+      provas: doTipo("prova").map(i => ({ item: i, usada: i.system.estado === "apresentada" })),
+      objetos: doTipo("objeto"), dons: doTipo("dom"), planos: doTipo("plano"),
+      kubs: opcoes(MONOKUBS, s.monokub.qual), kub, pontosKub: pontos(s.monokub.pontos, LIMITES.pontosMonokub), lembrancas: pontos(s.monokub.lembrancas, 3),
+      travessuras: s.vivo ? [] : [...(kub ? [{ id: "proprio", tipo: "travessura", ...kub.travessura }] : []), ...lista(TRAVESSURAS, "travessura")],
+      ajudas: s.vivo ? [] : [...(kub ? [{ id: "proprio", tipo: "ajuda", ...kub.ajuda }] : []), ...lista(AJUDAS, "ajuda").filter(a => a.id !== "empurrao"), { id: "exisal", tipo: "ajuda", nome: "Exisal", texto: "Um robô gigante move, bloqueia ou abre algo impossível. Uma vez por campanha.", custo: 5 }]
     };
   }
 }
 
 export class FichaLocal extends Base(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["us-local"], position: { width: 640, height: 720 },
+    classes: ["us-local"], position: { width: 680, height: 780 },
     actions: {
       ...acoesDeItem,
-      /** Copia a prova para quem encontrou, sem levar junto a verdade que só quem narra lê. */
+      /** Copia a pista para quem encontrou, sem levar junto o que só o narrador lê. */
       async entregar(_e, alvo) {
         if (!game.user.isGM) return;
-        const prova = this.document.items.get(alvo.closest("[data-item-id]").dataset.itemId);
-        const pessoas = game.actors.filter(a => a.type === "participante").map(a => ({ id: a.id, nome: a.name }));
-        if (!pessoas.length) return ui.notifications.warn("Crie um participante antes de entregar provas.");
-        const r = await perguntar(`Entregar ${prova.name}`, "dialogo-entrega", { pessoas }, "Entregar", "fa-solid fa-hand-holding");
-        if (r) await entregarProva(prova, game.actors.get(r.pessoa));
+        const prova = itemDe(this, alvo);
+        const pessoas = game.actors.filter(a => a.type === "aluno" && a.system.vivo).map(a => ({ id: a.id, nome: a.name }));
+        if (!pessoas.length) return ui.notifications.warn("Crie um aluno antes de entregar pistas.");
+        const r = await perguntar(`Entregar ${prova.name}`, "dialogo-entrega", { pessoas, temIncompleta: !!prova.system.incompleta }, "Entregar", "fa-solid fa-hand-holding");
+        if (r) await entregarProva(prova, game.actors.get(r.pessoa), r.como !== "incompleta");
       }
     }
   };
@@ -180,64 +216,77 @@ export class FichaLocal extends Base(ActorSheetV2) {
     const itens = this.document.items;
     return {
       ...c,
-      acessos: opcoes({ aberto: "Aberto", restrito: "Restrito", oculto: "Oculto" }, c.s.acesso),
-      provas: c.narra ? itens.filter(i => i.type === "prova").map(i => ({ item: i, pilar: PILARES[i.system.pilar], achada: i.system.estado !== "oculta" })) : [],
+      acessos: opcoes({ aberto: "Sempre aberto", noturno: "Fecha no horário noturno", trancado: "Trancado", oculto: "Oculto" }, c.s.acesso),
+      sentidos: [["visao", "O que se vê"], ["som", "O que se ouve"], ["cheiro", "Que cheiro tem"], ["tato", "Como é ao toque"], ["paladar", "Que gosto fica na boca"]]
+        .map(([id, nome]) => ({ id, nome, valor: c.s[id] })),
+      provas: c.narra ? itens.filter(i => i.type === "prova").map(i => ({ item: i, tipo: TIPOS_PISTA[i.system.tipo], achada: i.system.estado !== "oculta" })) : [],
       objetos: itens.filter(i => i.type === "objeto")
     };
   }
 }
 
-export async function entregarProva(prova, ator) {
-  const copia = prova.toObject();
-  delete copia._id;
-  foundry.utils.mergeObject(copia.system, { verdade: "", estado: "encontrada", quem: ator.name, origem: prova.uuid, essencial: false });
-  await Item.create(copia, { parent: ator });
-  await prova.update({ "system.estado": "encontrada", "system.quem": ator.name });
-  const donos = game.users.filter(u => u.isGM || ator.testUserPermission(u, "OWNER")).map(u => u.id);
-  await ChatMessage.create({
-    whisper: donos,
-    content: await compat.renderTemplate(`${CAMINHO}/cartao-aviso.hbs`, { titulo: `${ator.name} encontrou: ${prova.name}`, texto: prova.system.descricao })
-  });
+/** Entrega ou completa uma pista. O tipo, a dificuldade e a verdade ficam só com o narrador. */
+export async function entregarProva(prova, ator, completa = true) {
+  const s = prova.system;
+  const descricao = completa ? s.descricao : s.incompleta || "Parece importante, mas falta entender alguma coisa.";
+  const antiga = ator.items.find(i => i.type === "prova" && i.system.origem === prova.uuid);
+  if (antiga) await antiga.update({ "system.descricao": descricao, "system.completa": completa });
+  else {
+    await Item.create({ name: prova.name, type: "prova", img: prova.img,
+      system: { descricao, completa, onde: prova.parent?.name ?? "", estado: "encontrada", quem: ator.name, origem: prova.uuid, dificuldade: 0 } }, { parent: ator });
+  }
+  await prova.update({ "system.estado": "encontrada", "system.quem": `${ator.name}${completa ? "" : " (incompleta)"}` });
+  const para = game.users.filter(u => u.isGM || ator.testUserPermission(u, "OWNER")).map(u => u.id);
+  await avisar(`${ator.name} ${antiga ? "entendeu" : "encontrou"}: ${prova.name}`, `${descricao}${completa ? "" : " (Incompleta: alguém precisa analisar.)"}`, { para });
 }
 
 export class FichaItem extends Base(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["us-item"], position: { width: 520, height: "auto" },
+    classes: ["us-item"], position: { width: 580, height: "auto" },
     actions: {
-      async rolarPilar(_e, alvo) {
-        const ator = this.document.actor;
-        if (!ator) return ui.notifications.warn("O Plano precisa estar na ficha de quem vai agir.");
-        const pilar = alvo.dataset.pilar;
-        return rolar(ator, this.document.system[pilar].atributo, {
-          titulo: `Plano: ${PILARES[pilar]}`, sussurro: true, contexto: { tipo: "plano", pilar, item: this.document.uuid }
-        });
+      rolarPilar(_e, alvo) {
+        const ator = this.document.actor, pilar = alvo.dataset.pilar;
+        if (!ator) return ui.notifications.warn("O Plano precisa estar na ficha do culpado.");
+        return rolar(ator, { pericia: this.document.system[pilar].pericia, titulo: `Esconder: ${PILARES[pilar]}`, sussurro: true, contexto: { tipo: "pilar", pilar, item: this.document.uuid } });
       },
-      /** O motivo e o último gesto da vítima sempre deixam uma pista cada. */
-      pistasFixas() { return game.user.isGM && criarPistas("motivo", 1).then(() => criarPistas("geral", 1)); }
+      async sortearAleatoria() {
+        if (!this.isEditable) return;
+        return this.document.update({ "system.aleatoria": (await new Roll("1d12").evaluate()).total });
+      },
+      /** O jogador da vítima diz o gesto e rola com a própria ficha. */
+      async rolarGesto() {
+        const pessoas = game.actors.filter(a => a.type === "aluno" && a !== this.document.actor && a.isOwner).map(a => ({ id: a.id, nome: a.name }));
+        if (!pessoas.length) return ui.notifications.warn("Só o narrador, ou o dono da ficha da vítima, pode rolar o último gesto.");
+        const r = await perguntar("Último gesto da vítima", "dialogo-vitima", { pessoas }, "Continuar", "fa-solid fa-hand");
+        if (r) return rolar(game.actors.get(r.pessoa), { pericia: "maoLeve", titulo: "Último gesto", sussurro: true, contexto: { tipo: "gesto", item: this.document.uuid } });
+      },
+      criarPistas() { return game.user.isGM && criarPistasDoCaso(this.document); }
     }
   };
   static PARTS = { ficha: { template: `${CAMINHO}/item.hbs`, scrollable: [""] } };
 
   async _prepareContext(options) {
     const c = await super._prepareContext(options);
-    const t = this.document.type;
-    return {
-      ...c, tipo: t, ehProva: t === "prova", ehObjeto: t === "objeto", ehDom: t === "dom", ehPlano: t === "plano",
-      pilares: t === "prova" ? opcoes(PILARES, c.s.pilar) : [],
-      forcas: t === "prova" ? [1, 2, 3].map(n => ({ n, nome: ["Indício", "Sólida", "Decisiva"][n - 1], sel: n === c.s.forca })) : [],
-      perigos: t === "objeto" ? [0, 1, 2, 3].map(n => ({ n, sel: n === c.s.perigo })) : [],
-      estados: t === "prova" ? opcoes({ oculta: "Oculta", encontrada: "Encontrada", apresentada: "Apresentada" }, c.s.estado) : [],
-      passos: t === "plano" ? ["meio", "oportunidade", "acobertamento"].map(p => ({
-        id: p, nome: PILARES[p], ...c.s[p], atributos: opcoes(ATRIBUTOS, c.s[p].atributo),
-        dica: { meio: "Como acontece, e com o quê?", oportunidade: "Quando, onde, e por que a vítima estará lá?", acobertamento: "O que vai parecer que aconteceu?" }[p]
-      })) : []
-    };
+    const t = this.document.type, s = c.s;
+    const ctx = { ...c, ehProva: t === "prova", ehObjeto: t === "objeto", ehDom: t === "dom", ehPlano: t === "plano" };
+    if (t === "prova") Object.assign(ctx, {
+      tipos: opcoes(TIPOS_PISTA, s.tipo), estados: opcoes({ oculta: "Oculta", encontrada: "Encontrada", apresentada: "Apresentada" }, s.estado)
+    });
+    if (t === "plano") Object.assign(ctx, {
+      passos: Object.keys(PROTEGE).reverse().map(p => ({
+        id: p, nome: PILARES[p], ...s[p], pericias: opcoes(PERICIAS, s[p].pericia), protege: TIPOS_PISTA[PROTEGE[p]], ajusteTexto: s[p].rolado ? sinal(s[p].ajuste) : "ainda não rolado",
+        dica: { meio: "Como, e com o quê?", oportunidade: "Quando, onde, e por que a vítima estaria ali?", acobertamento: "O que vai parecer que aconteceu?" }[p],
+        disputa: { meio: "Golpe", oportunidade: "Aproximação", acobertamento: "Desfecho" }[p]
+      })),
+      decisivas: opcoes(PILARES, s.pilarDecisiva), gestos: opcoes(GESTOS, s.gestoResultado), sorte: conteudo.aleatorias[s.aleatoria - 1], pistas: dificuldadesDoPlano(s)
+    });
+    return ctx;
   }
 }
 
 export function registrarFichas() {
   const reg = (doc, ficha, types, label) => compat.SheetConfig.registerSheet(doc, ID, ficha, { types, makeDefault: true, label });
-  reg(Actor, FichaParticipante, ["participante"], "Ficha de participante");
+  reg(Actor, FichaAluno, ["aluno"], "Ficha de aluno");
   reg(Actor, FichaLocal, ["local"], "Ficha de local");
   reg(Item, FichaItem, ["prova", "objeto", "dom", "plano"], "Ficha de item");
 }

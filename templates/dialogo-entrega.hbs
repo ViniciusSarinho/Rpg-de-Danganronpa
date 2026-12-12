@@ -1,1 +1,3 @@
-<div class="us-form"><label><span>Quem encontrou?</span><select name="pessoa">{{#each pessoas}}<option value="{{id}}">{{nome}}</option>{{/each}}</select></label></div>
+<div class="us-form"><label><span>Quem encontrou?</span><select name="pessoa">{{#each pessoas}}<option value="{{id}}">{{nome}}</option>{{/each}}</select></label>
+  <label><span>Como?</span><select name="como"><option value="completa">Completa (sucesso)</option><option value="incompleta">Incompleta (sucesso parcial)</option></select></label>
+  <p class="us-nota">{{#if temIncompleta}}A versão incompleta usa o texto que você escreveu na pista.{{else}}Você não escreveu uma versão incompleta: quem achar lerá que falta entender alguma coisa.{{/if}} Para completar depois, entregue de novo à mesma pessoa.</p></div>

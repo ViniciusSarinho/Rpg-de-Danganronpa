@@ -1,6 +1,6 @@
 {
   "TYPES": {
-    "Actor": { "participante": "Participante", "local": "Local" },
-    "Item": { "prova": "Prova", "objeto": "Objeto", "dom": "Dom", "plano": "Plano" }
+    "Actor": { "aluno": "Aluno", "local": "Local" },
+    "Item": { "prova": "Bala da Verdade", "objeto": "Objeto ou presente", "dom": "Dom", "plano": "Plano" }
   }
 }

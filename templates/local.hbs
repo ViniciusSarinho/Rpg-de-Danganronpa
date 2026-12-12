@@ -3,32 +3,33 @@
     <button type="button" class="us-retrato" data-action="trocarImagem" aria-label="Trocar imagem"><img src="{{doc.img}}" alt="{{doc.name}}"></button>
     <div class="us-identidade">
       <input class="us-nome" type="text" name="name" value="{{doc.name}}" aria-label="Nome do local">
-      <textarea name="system.conceito" rows="2" placeholder="O lugar em uma frase, com uma coisa estranha" aria-label="Conceito">{{s.conceito}}</textarea>
+      <textarea name="system.conceito" rows="2" placeholder="O lugar em uma frase, com uma coisa errada" aria-label="Conceito">{{s.conceito}}</textarea>
       <label class="us-linha"><span>Acesso</span><select name="system.acesso">{{#each acessos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
     </div>
   </header>
   <div class="us-corpo">
+    <h3>Os cinco sentidos</h3>
     <div class="us-sentidos">
-      <label class="us-frase"><span>O que se vê</span><textarea name="system.visao" rows="3">{{s.visao}}</textarea></label>
-      <label class="us-frase"><span>O que se ouve</span><textarea name="system.som" rows="3">{{s.som}}</textarea></label>
-      <label class="us-frase"><span>Que cheiro tem</span><textarea name="system.cheiro" rows="3">{{s.cheiro}}</textarea></label>
+      {{#each sentidos}}<label class="us-frase"><span>{{nome}}</span><textarea name="system.{{id}}" rows="2">{{valor}}</textarea></label>{{/each}}
     </div>
     <label class="us-frase"><span>Rotina</span><textarea name="system.rotina" rows="2" placeholder="Para que a turma usa este lugar">{{s.rotina}}</textarea></label>
-    <label class="us-frase"><span>Pergunta para quem entra</span><textarea name="system.gancho" rows="2" placeholder="A resposta de quem joga vira verdade">{{s.gancho}}</textarea></label>
+    <label class="us-frase"><span>Pergunta para quem entra</span><textarea name="system.gancho" rows="2" placeholder="A resposta do jogador vira verdade">{{s.gancho}}</textarea></label>
+    <label class="us-frase"><span>Faz bem a quem?</span><input type="text" name="system.conforto" value="{{s.conforto}}" placeholder="Quem passa uma cena aqui pode aliviar 1 de Desespero"></label>
     <h3>Objetos à vista {{#if editavel}}<button type="button" class="us-mini" data-action="criarItem" data-tipo="objeto">Novo</button>{{/if}}</h3>
     <ul class="us-lista">
       {{#each objetos}}<li class="draggable" data-item-id="{{id}}"><img src="{{img}}" alt=""><div><a data-action="abrirItem">{{name}}</a><p>{{system.descricao}}</p></div></li>{{else}}<li class="us-vazio">Nada à vista.</li>{{/each}}
     </ul>
     {{#if narra}}
-    <fieldset class="us-narra"><legend>Só quem narra</legend>
+    <fieldset class="us-narra"><legend>Só para o narrador</legend>
+      <label class="us-frase"><span>Funcionamento</span><textarea name="system.funcionamento" rows="2" placeholder="Algo com hora marcada. A turma pode perguntar ao Monokuma">{{s.funcionamento}}</textarea></label>
       <label class="us-frase"><span>Perigo</span><textarea name="system.perigo" rows="2">{{s.perigo}}</textarea></label>
       <label class="us-frase"><span>Segredo</span><textarea name="system.segredo" rows="2">{{s.segredo}}</textarea></label>
       <label class="us-frase"><span>Como muda</span><textarea name="system.mudanca" rows="2">{{s.mudanca}}</textarea></label>
-      <h3>Provas daqui <button type="button" class="us-mini" data-action="criarItem" data-tipo="prova">Nova</button></h3>
+      <h3>Pistas daqui <button type="button" class="us-mini" data-action="criarItem" data-tipo="prova">Nova</button></h3>
       <ul class="us-lista">
         {{#each provas}}
         <li class="draggable {{#if achada}}usada{{/if}}" data-item-id="{{item.id}}"><img src="{{item.img}}" alt="">
-          <div><a data-action="abrirItem">{{item.name}}</a> <em>{{pilar}} · força {{item.system.forca}}{{#if item.system.essencial}} · essencial{{/if}}</em><p>{{#if achada}}Com {{item.system.quem}}{{else}}{{item.system.descricao}}{{/if}}</p></div>
+          <div><a data-action="abrirItem">{{item.name}}</a> <em>{{tipo}} · DT {{item.system.dificuldade}}{{#if achada}} · com {{item.system.quem}}{{/if}}</em><p>{{item.system.descricao}}</p></div>
           <button type="button" data-action="entregar">Entregar</button>
           <button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{item.name}}"><i class="fa-solid fa-trash"></i></button></li>
         {{else}}<li class="us-vazio">Arraste as pistas do caso para cá. Espalhe: nenhum lugar deve resolver tudo.</li>{{/each}}

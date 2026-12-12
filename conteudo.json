@@ -1,0 +1,262 @@
+{
+ "dons": [
+  {
+   "nome": "Olho Treinado",
+   "gatilho": "Ao entrar num local",
+   "descricao": "O narrador diz uma coisa que está fora do lugar",
+   "melhoria": "Ele também diz há quanto tempo"
+  },
+  {
+   "nome": "Memória Fotográfica",
+   "gatilho": "A qualquer hora",
+   "descricao": "Pergunte um detalhe exato de uma cena em que você esteve",
+   "melhoria": "Vale para cenas em que outro jogador esteve e contou a você"
+  },
+  {
+   "nome": "Reconstituir",
+   "gatilho": "Na Investigação",
+   "descricao": "Com duas pistas suas, pergunte o que aconteceu entre elas",
+   "melhoria": "Pode usar uma pista de outra pessoa"
+  },
+  {
+   "nome": "Mãos de Perito",
+   "gatilho": "Ao analisar uma pista",
+   "descricao": "Uma falha sua em análise vira sucesso parcial",
+   "melhoria": "Vira sucesso"
+  },
+  {
+   "nome": "Sono Leve",
+   "gatilho": "Durante a Noite",
+   "descricao": "Você ouviu algo. O narrador diz o quê e mais ou menos a hora",
+   "melhoria": "E de que lado veio"
+  },
+  {
+   "nome": "Cartógrafo",
+   "gatilho": "Na Investigação",
+   "descricao": "Diga dois locais. O narrador conta quantas pistas restam em cada um",
+   "melhoria": "Três locais"
+  },
+  {
+   "nome": "Ombro Amigo",
+   "gatilho": "Ao apoiar alguém",
+   "descricao": "O apoio alivia 1 ponto a mais de Desespero",
+   "melhoria": "Você também alivia 1"
+  },
+  {
+   "nome": "Cara de Pôquer",
+   "gatilho": "Quando tentam ler você",
+   "descricao": "Quem tentou rola com desvantagem",
+   "melhoria": "Vale duas vezes por capítulo"
+  },
+  {
+   "nome": "Conheço Gente Assim",
+   "gatilho": "Depois de uma cena de laço",
+   "descricao": "Pergunte do que essa pessoa tem medo. O jogador responde a verdade",
+   "melhoria": "Pergunte também o que ela quer de você"
+  },
+  {
+   "nome": "Boca de Ouro",
+   "gatilho": "Ao ser recusado",
+   "descricao": "A outra pessoa precisa oferecer algo menor no lugar",
+   "melhoria": "Você escolhe entre duas ofertas"
+  },
+  {
+   "nome": "Guardião de Segredos",
+   "gatilho": "Quando alguém confia um segredo a você",
+   "descricao": "Os dois ganham 1 de Esperança",
+   "melhoria": "E o laço dos dois sobe 1"
+  },
+  {
+   "nome": "Coração da Turma",
+   "gatilho": "Quando alguém entra em Colapso perto de você",
+   "descricao": "Escolha junto com a pessoa qual será a reação",
+   "melhoria": "Ela volta com 1 de Desespero a menos"
+  },
+  {
+   "nome": "Plano B",
+   "gatilho": "Depois de uma falha",
+   "descricao": "Transforme em sucesso parcial. Diga o que já tinha preparado",
+   "melhoria": "Transforme em sucesso"
+  },
+  {
+   "nome": "Mãos Rápidas",
+   "gatilho": "Numa cena cheia",
+   "descricao": "Pegue ou plante um objeto pequeno sem rolar. Alguém vai sentir falta depois",
+   "melhoria": "Ninguém nota até o próximo dia"
+  },
+  {
+   "nome": "Improviso",
+   "gatilho": "Quando falta uma ferramenta",
+   "descricao": "Monte algo que funciona uma única vez",
+   "melhoria": "Funciona até o fim do capítulo"
+  },
+  {
+   "nome": "Corpo Fechado",
+   "gatilho": "Ao ficar Ferido",
+   "descricao": "Ignore a condição até o fim da cena",
+   "melhoria": "Ignore até o fim do capítulo"
+  },
+  {
+   "nome": "Reação Relâmpago",
+   "gatilho": "Quando alguém perto corre perigo",
+   "descricao": "Você chega a tempo, sem rolar",
+   "melhoria": "E tira a pessoa do lugar"
+  },
+  {
+   "nome": "Segunda Chance",
+   "gatilho": "Ao desmaiar",
+   "descricao": "Fique de pé por mais uma cena",
+   "melhoria": "E role com vantagem nela"
+  },
+  {
+   "nome": "Voz Firme",
+   "gatilho": "Na iniciativa do julgamento",
+   "descricao": "Role com vantagem",
+   "melhoria": "Se sair em primeiro, escolha o tema do debate"
+  },
+  {
+   "nome": "Língua Afiada",
+   "gatilho": "Depois da fala de alguém",
+   "descricao": "Faça uma pergunta direta. A pessoa responde agora ou ganha 1 de Desespero",
+   "melhoria": "Duas perguntas"
+  },
+  {
+   "nome": "Advogado do Diabo",
+   "gatilho": "Quando alguém é silenciado num tema",
+   "descricao": "A pessoa volta a falar nele",
+   "melhoria": "E fala logo em seguida"
+  },
+  {
+   "nome": "Última Bala",
+   "gatilho": "No Rebobinar",
+   "descricao": "Corrija dois pontos em vez de um",
+   "melhoria": "Três pontos"
+  },
+  {
+   "nome": "Frieza",
+   "gatilho": "Ao ganhar Desespero no julgamento",
+   "descricao": "Ignore esse ganho",
+   "melhoria": "Vale para quem está ao seu lado também"
+  },
+  {
+   "nome": "Verdade Dura",
+   "gatilho": "Num Duelo",
+   "descricao": "Faça uma pergunta que a outra pessoa não pode se recusar a responder. Ela ainda pode mentir",
+   "melhoria": "Ela não pode mentir sobre onde estava"
+  }
+ ],
+ "presentes": [
+  "Pente sem um dente",
+  "Chá de rosa já vencido",
+  "Meias de urso",
+  "Caderno com uma página arrancada",
+  "Baralho com cinco ases",
+  "Vaso com uma semente",
+  "Perfume sem cheiro",
+  "Óculos de mergulho",
+  "Medalha de segundo lugar",
+  "Pelúcia sem um olho",
+  "Caixinha de música desafinada",
+  "Mapa de uma cidade que não existe",
+  "Câmera de brinquedo que funciona",
+  "Lanterna pequena",
+  "Livro de receitas manchado",
+  "Cachecol feito à mão",
+  "Canivete cego",
+  "Rádio que só pega chiado",
+  "Fotografia de um dia que você não lembra",
+  "Bilhete: \"Vale uma pergunta ao Monokuma\""
+ ],
+ "aleatorias": [
+  {
+   "ficou": "Algo pequeno caiu do bolso",
+   "entrega": "Só uma pessoa usa aquilo"
+  },
+  {
+   "ficou": "Pó, tinta, terra ou graxa numa superfície",
+   "entrega": "Combina com o talento ou o lugar de alguém"
+  },
+  {
+   "ficou": "Um barulho que alguém ouviu",
+   "entrega": "Muda a hora do crime"
+  },
+  {
+   "ficou": "Um objeto fora do lugar",
+   "entrega": "Só alto, forte ou ágil o alcançaria"
+  },
+  {
+   "ficou": "Um cheiro",
+   "entrega": "Está também na roupa de alguém"
+  },
+  {
+   "ficou": "Uma testemunha que viu só metade",
+   "entrega": "Altura, roupa, jeito de andar"
+  },
+  {
+   "ficou": "Uma roupa lavada ou trocada na hora errada",
+   "entrega": "Alguém mudou a rotina"
+  },
+  {
+   "ficou": "Um registro: porta, lista, máquina, câmera",
+   "entrega": "Contradiz um álibi"
+  },
+  {
+   "ficou": "Um machucado pequeno no culpado",
+   "entrega": "Combina com a arma ou o caminho"
+  },
+  {
+   "ficou": "Algo que deveria estar ali e não está",
+   "entrega": "Quem levou, e por quê?"
+  },
+  {
+   "ficou": "Um Monokub viu e fez uma piada sem querer",
+   "entrega": "A piada só faz sentido com o culpado"
+  },
+  {
+   "ficou": "O culpado sabe um detalhe que ninguém contou",
+   "entrega": "Alguém anotou a frase dele"
+  }
+ ],
+ "motivos": [
+  "Um vídeo curto de alguém querido, cortado na metade. Dói mais em: quem tem alguém esperando lá fora.",
+  "Cada um recebe o segredo de outra pessoa. Dói mais em: quem tem mais a esconder.",
+  "Uma fortuna para quem se formar. Dói mais em: quem tem uma dívida ou uma promessa.",
+  "A comida acaba em três dias. Dói mais em: quem cuida dos outros.",
+  "Uma doença que muda a personalidade; a cura vem com um crime. Dói mais em: quem depende de manter a pose.",
+  "Prova de que existe um traidor na turma. Dói mais em: quem já era suspeito.",
+  "Memórias apagadas, devolvidas a quem matar. Dói mais em: quem sente que esqueceu algo importante.",
+  "O primeiro crime não terá julgamento. Dói mais em: quem é prático demais.",
+  "Uma saída em que só cabem duas pessoas. Dói mais em: duplas inseparáveis.",
+  "O lugar esfria um grau por hora. Dói mais em: todos, devagar.",
+  "Uma carta de alguém que deveria estar morto. Dói mais em: quem vive de luto.",
+  "Se ninguém matar até domingo, alguém sorteado será castigado. Dói mais em: quem se sacrificaria."
+ ],
+ "monokuma": [
+  "Monokuma acrescenta uma regra e finge que sempre existiu.",
+  "Monokuma tranca um lugar querido e abre outro, perturbador.",
+  "Monokuma elogia em público quem está escondendo algo.",
+  "Monokuma dá um presente sincero, o que é ainda pior.",
+  "Monokuma promove uma festa obrigatória.",
+  "Monokuma solta nos alto-falantes um trecho de conversa inocente.",
+  "Monokuma propõe uma tarefa absurda por Monocoins.",
+  "Monokuma some por um dia inteiro.",
+  "Monokuma pede ajuda à turma com um problema bobo.",
+  "Monokuma aparece dentro de um armário e nega.",
+  "Monokuma põe um lugar a mais na mesa.",
+  "Monokuma aposta com alguém sobre outra pessoa."
+ ],
+ "conversa": [
+  "O que você faria no primeiro dia fora daqui?",
+  "De quem daqui você sentiria mais falta?",
+  "Qual foi a última mentira que contou para me proteger?",
+  "O que as pessoas sempre entendem errado sobre você?",
+  "Quando percebeu que era bom no que faz? Isso fez você feliz?",
+  "Se eu precisasse de um álibi falso, você daria?",
+  "O que você guardou no bolso quando acordou aqui?",
+  "Que pedido de desculpa você nunca recebeu?",
+  "O que eu faço que irrita você e você nunca disse?",
+  "Se só um de nós saísse, o que eu deveria levar?",
+  "Qual é o seu medo mais bobo? E o mais sério?",
+  "Em quem você não confia, e por quê?"
+ ]
+}

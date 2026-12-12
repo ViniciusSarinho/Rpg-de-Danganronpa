@@ -1,10 +1,15 @@
 <div class="us-form">
   <label><span>O que você faz e o que quer conseguir?</span><input type="text" name="intencao" maxlength="200" autofocus></label>
-  <label><span>Atributo</span><select name="atributo">{{#each atributos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
-  {{#each partesFixas}}<p class="us-nota">{{rotulo}} {{valor}}</p>{{/each}}
+  <div class="us-tres dois">
+    <label><span>Perícia</span><select name="pericia"><option value="">Só o atributo</option>{{#each grupos}}<optgroup label="{{nome}}">{{#each pericias}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</optgroup>{{/each}}</select></label>
+    <label><span>Atributo</span><select name="atributo">{{#each atributos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <label><span>Dificuldade</span><select name="dt">{{#each dts}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <label><span>Outra dificuldade</span><input type="number" name="dtOutra" min="0" max="40" placeholder="Só se o narrador disser"></label>
+    <label><span>Vantagem</span><select name="modo"><option value="normal">Rolagem normal</option><option value="vantagem">Vantagem</option><option value="desvantagem">Desvantagem</option></select></label>
+    <label><span>Circunstância</span><input type="number" name="extra" value="0"></label>
+  </div>
   {{#if talento}}<label class="us-vivo"><input type="checkbox" name="talento" value="1"> Meu talento ajuda (+3): {{talento}}</label>{{/if}}
   {{#if lacos.length}}<div class="us-linha"><select name="laco" aria-label="Laço envolvido"><option value="">Nenhum laço pesa</option>{{#each lacos}}<option value="{{i}}">{{alvo}} ({{nivel}})</option>{{/each}}</select>
-    <select name="direcao" aria-label="Efeito sobre a pessoa"><option value="ajudar">Isso ajuda a pessoa</option><option value="prejudicar">Isso prejudica a pessoa</option></select></div>{{/if}}
-  <div class="us-linha"><select name="modo" aria-label="Vantagem"><option value="normal">Rolagem normal</option><option value="vantagem">Vantagem</option><option value="desvantagem">Desvantagem</option></select>
-    <label class="us-linha"><span>Circunstância</span><input type="number" name="extra" value="0" min="-5" max="5"></label></div>
+    <select name="direcao" aria-label="Efeito sobre a pessoa"><option value="por">Ajo por essa pessoa</option><option value="contra">Ajo contra essa pessoa</option></select></div>{{/if}}
+  {{#if noLimite}}<label class="us-vivo"><input type="checkbox" name="companhia" value="1"> Há na cena alguém com quem tenho laço +1 ou maior (tira o -2 de No limite)</label>{{/if}}
 </div>

@@ -1,47 +1,63 @@
 <div class="us-ficha">
-  <div class="us-fases">
-    <strong>Capítulo {{e.capitulo}}</strong>
-    {{#each fases}}<button type="button" data-action="fase" data-fase="{{id}}" class="{{#if ativa}}ativa{{/if}}" {{#unless ../narra}}disabled{{/unless}}>{{nome}}</button>{{/each}}
-  </div>
-  <p class="us-nota">{{faseAtual.dica}}</p>
-  <section class="us-relogios">
-    {{#each relogios}}
-    <div class="us-relogio {{id}} {{#if cheio}}estourou{{/if}}"><span>{{nome}} <small>{{valor}}/{{max}}</small></span>
-      <div>{{> "systems/ultimo-sinal/templates/pontos.hbs" pontos=pontos acao="relogio" id=id rotulo=nome}}</div>
-      {{#if ../narra}}{{#if extra}}<button type="button" class="us-mini" data-action="apagarRelogio" data-id="{{id}}" aria-label="Apagar {{nome}}"><i class="fa-solid fa-trash"></i></button>{{/if}}{{/if}}</div>
-    {{/each}}
-    {{#if narra}}<button type="button" data-action="novoRelogio"><i class="fa-solid fa-plus"></i> Novo relógio</button>{{/if}}
-  </section>
-  <h3>Perguntas do caso</h3>
-  <div>
-  {{#each perguntas}}
-  <div class="us-pergunta {{#if fechada}}fechada{{/if}}"><div class="us-linha"><strong>{{nome}}</strong><div>{{> "systems/ultimo-sinal/templates/pontos.hbs" pontos=pontos acao="marca" id=id rotulo=nome}}</div>
-    {{#if ../narra}}{{#if fechada}}<button type="button" data-action="responder" data-id="{{id}}">Confirmar a verdade</button>{{/if}}{{/if}}</div>
-    {{#if resposta}}<p>{{resposta}}</p>{{/if}}</div>
-  {{/each}}
-  </div>
-  <div class="us-tese">{{#if e.tese}}<p>“{{e.tese.texto}}”</p><small>Tese de {{e.tese.por}}</small>{{else}}<p class="us-vazio">Nenhuma tese em debate.</p>{{/if}}
-    <button type="button" data-action="tese"><i class="fa-solid fa-bullhorn"></i> Declarar tese</button></div>
-  {{#if e.provas.length}}<h3>Provas na mesa</h3>
-  <ul class="us-lista">{{#each e.provas}}<li><img src="{{img}}" alt=""><div><strong>{{nome}}</strong> <em>por {{por}}</em><p>{{descricao}}</p></div></li>{{/each}}</ul>{{/if}}
-  <h3>Votação</h3>
-  {{#if aberta}}
-    <p class="us-nota">{{votaram}} de {{eleitores}} votaram. Os votos aparecem quando quem narra encerrar.</p>
-    {{#each urnas}}<label class="us-linha us-urna"><span>{{nome}} vota em</span><select data-eleitor="{{id}}"><option value="">Escolha</option>{{#each alvos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>{{/each}}
-  {{else}}{{#if revelada}}
-    <ul class="us-votos">{{#each resultado}}<li><strong>{{n}}</strong> {{nome}}</li>{{else}}<li>Ninguém votou.</li>{{/each}}</ul>
-    <p>{{#if escolhido}}A turma acusa <strong>{{escolhido}}</strong>.{{else}}Sem maioria: ninguém é acusado.{{/if}}</p>
-  {{else}}<p class="us-vazio">Fechada.</p>{{/if}}{{/if}}
-  {{#if narra}}
-  <fieldset class="us-narra"><legend>Ferramentas de quem narra</legend>
-    <div class="us-barra">
-      {{#if aberta}}<button type="button" data-action="votacao" data-para="revelada">Encerrar e revelar votos</button>{{else}}<button type="button" data-action="votacao" data-para="aberta">Abrir votação</button>{{/if}}
-      <button type="button" data-action="limparCaso">Zerar o caso</button>
-      <button type="button" data-action="proximoCapitulo">Próximo capítulo</button>
-    </div>
-    <div class="us-barra">{{#each sorteios}}<button type="button" data-action="sortear" data-tipo="{{id}}"><i class="fa-solid fa-shuffle"></i> {{nome}}</button>{{/each}}
-      <button type="button" data-action="ambiente"><i class="fa-solid fa-house"></i> Gerar ambiente</button>
-      <button type="button" data-action="importar"><i class="fa-solid fa-book"></i> Importar livro, dons e tabelas</button></div>
-  </fieldset>
+  <nav class="us-abas">{{#each abas}}<a class="{{#if ativa}}active{{/if}}" data-action="aba" data-aba="{{id}}">{{nome}}</a>{{/each}}</nav>
+  {{#if capitulo}}
+    <div class="us-capitulo"><b>Capítulo {{e.capitulo}}</b><span>{{fase.nome}}</span></div>
+    <p>{{fase.dica}}</p>
+    {{#each grupos}}<div class="us-fases"><strong>{{nome}}</strong>{{#each fases}}<button type="button" data-action="fase" data-fase="{{id}}" class="{{#if ativa}}ativa{{/if}}" {{#unless ../../narra}}disabled{{/unless}}>{{nome}}</button>{{/each}}</div>{{/each}}
+    <div class="us-trilha verdades"><span>Verdades sobre a escola</span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=verdades acao="verdade" rotulo="Verdades"}}</div></div>
+    {{#if narra}}<div class="us-barra"><button type="button" data-action="novaSessao">Nova sessão</button><button type="button" data-action="proximoCapitulo">Próximo capítulo</button></div>{{/if}}
+  {{/if}}
+  {{#if investigacao}}
+    {{#if mostraArquivo}}
+    <section class="us-arquivo"><header><strong>Arquivo Monokuma</strong>{{#if narra}}<button type="button" class="us-mini" data-action="publicar">{{#if e.arquivo.publicado}}Esconder da turma{{else}}Publicar para a turma{{/if}}</button>{{/if}}</header>
+      {{#each arquivo}}{{#if ../narra}}<label class="us-frase"><span>{{nome}}</span><textarea data-arquivo="{{id}}" rows="1">{{valor}}</textarea></label>{{else}}<p><strong>{{nome}}:</strong> {{valor}}</p>{{/if}}{{else}}<p>Nada escrito.</p>{{/each}}
+      <small>{{#if narra}}Nunca minta aqui, mas deixe uma coisa de fora. Campo vazio não aparece para a turma.{{else}}O Arquivo nunca mente, mas sempre deixa uma coisa de fora.{{/if}}</small></section>
+    {{else}}<p class="us-vazio">Monokuma ainda não entregou o Arquivo.</p>{{/if}}
+    <h3>Ações usadas</h3>
+    <p class="us-nota">Cada pessoa tem {{maximo}} ações. Antes delas, façam a rodada de álibis, que é de graça.</p>
+    {{#each acoes}}<div class="us-trilha us-acao"><span>{{nome}} <small>{{usadas}}/{{../maximo}}</small></span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=pontos acao="acao" id=id rotulo=nome}}</div></div>{{else}}<p class="us-vazio">Nenhum aluno vivo com dono entre os jogadores.</p>{{/each}}
+    {{#if narra}}<div class="us-barra"><button type="button" data-action="alibi"><i class="fa-solid fa-user-secret"></i> Disputa de álibi em segredo</button></div>{{/if}}
+  {{/if}}
+  {{#if julgamento}}
+    {{#if tema}}
+    <section class="us-debate"><small>Debate Sem Fim</small><h2>{{tema.nome}}</h2>
+      {{#if fala}}<div class="us-fala">{{#if fala.img}}<img src="{{fala.img}}" alt="">{{/if}}<div><strong>{{fala.nome}}</strong><span>{{fala.como}}</span></div><b data-fim="{{fala.fim}}" role="timer"></b></div>
+      {{else}}<p>Todos já falaram. Levantem a mão ou encerrem o tema.</p>{{/if}}
+      <div class="us-barra">
+        {{#if estouFora}}<p>Você está fora deste tema e volta no próximo.</p>{{else}}
+        <button type="button" data-action="mao"><i class="fa-solid fa-hand"></i> {{#if minhaMao}}Baixar a mão{{else}}Levantar a mão{{/if}}</button>
+        <button type="button" class="us-forte" data-action="cortar"><i class="fa-solid fa-bolt"></i> Cortar com prova</button>{{/if}}
+        {{#if fala.minha}}<button type="button" data-action="passar">{{#if narra}}Próxima fala{{else}}Terminei / passo{{/if}}</button>{{else}}{{#if narra}}<button type="button" data-action="proxima">Próxima fala</button>{{/if}}{{/if}}
+      </div>
+      {{#if narra}}<div class="us-barra"><button type="button" class="us-mini" data-action="maisTempo">+30 segundos</button><button type="button" class="us-mini" data-action="vazio">Ponto vazio</button><button type="button" class="us-mini" data-action="encerrarTema">Encerrar tema</button></div>{{/if}}
+      {{#if maos.length}}<ol class="us-fila">{{#each maos}}<li>{{#if corte}}<strong>{{nome}}</strong> corta com {{prova}}{{else}}{{nome}} levantou a mão{{/if}}</li>{{/each}}</ol>{{/if}}
+    </section>{{/if}}
+    <h3>Ordem de fala {{#if narra}}<button type="button" class="us-mini" data-action="iniciativa"><i class="fa-solid fa-dice-d20"></i> Rolar iniciativa</button>{{/if}}</h3>
+    {{#if ordem.length}}<ol class="us-ordem">{{#each ordem}}<li class="{{#if agora}}agora{{/if}} {{#if fora}}fora{{/if}}"><b>{{total}}</b> {{nome}}{{#if fora}} <small>fora do tema</small>{{/if}}{{#if duelou}} <small>já duelou</small>{{/if}}</li>{{/each}}</ol>
+    {{#if rebobina}}<p class="us-nota">No Rebobinar, quem conta o crime é <strong>{{rebobina}}</strong>.</p>{{/if}}{{else}}<p class="us-vazio">A ordem aparece depois da iniciativa: 1d20 + Social.</p>{{/if}}
+    <h3>Temas {{#if narra}}<button type="button" class="us-mini" data-action="novoTema">Novo tema</button>{{/if}}</h3>
+    <ul class="us-lista">{{#each temas}}<li class="{{#if atual}}atual{{/if}}"><div><strong>{{nome}}</strong>{{#if conclusao}}<p>A turma acha: {{conclusao}}</p>{{/if}}</div>
+      {{#if ../narra}}{{#unless atual}}<button type="button" data-action="debater" data-id="{{id}}">{{#if encerrado}}Reabrir{{else}}Debater{{/if}}</button>{{/unless}}<button type="button" class="us-mini" data-action="apagarTema" data-id="{{id}}" aria-label="Apagar tema"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}</ul>
+    <div class="us-barra"><button type="button" data-action="duelo"><i class="fa-solid fa-khanda"></i> Pedir um duelo</button><button type="button" data-action="monokuma" {{#unless e.perguntas}}disabled{{/unless}}><i class="fa-solid fa-question"></i> Perguntar ao Monokuma ({{e.perguntas}})</button></div>
+    {{#if duelos.length}}<p class="us-nota">Duelos: {{#each duelos}}{{#unless @first}}; {{/unless}}{{this}}{{/each}}.</p>{{/if}}
+    {{#if e.provas.length}}<h3>Balas na mesa</h3>
+    <ul class="us-lista">{{#each e.provas}}<li><img src="{{img}}" alt=""><div><strong>{{nome}}</strong> <em>por {{por}}{{#unless completa}} · incompleta{{/unless}}</em><p>{{descricao}}</p></div></li>{{/each}}</ul>{{/if}}
+    <h3>Votação</h3>
+    {{#if aberta}}
+      <p class="us-nota">{{votaram}} de {{eleitores}} votaram. Os votos aparecem juntos quando o narrador encerrar.</p>
+      {{#each urnas}}<label class="us-linha us-urna"><span>{{nome}} vota em</span><select data-eleitor="{{id}}"><option value="">Escolha</option>{{#each alvos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>{{/each}}
+    {{else}}{{#if revelada}}
+      <ul class="us-votos">{{#each resultado}}<li><strong>{{n}}</strong> {{nome}}</li>{{else}}<li>Ninguém votou.</li>{{/each}}</ul>
+      <p>{{#if escolhido}}A turma acusa <strong>{{escolhido}}</strong>.{{else}}{{#if empate}}Empate: mais três minutos de debate entre os empatados e um novo voto. Se empatar outra vez, vale como erro.{{else}}Ninguém é acusado.{{/if}}{{/if}}</p>
+    {{else}}<p class="us-vazio">Fechada.</p>{{/if}}{{/if}}
+    {{#if narra}}<div class="us-barra">{{#if aberta}}<button type="button" data-action="votacao" data-para="revelada">Encerrar e revelar votos</button>{{else}}<button type="button" data-action="votacao" data-para="aberta">Abrir votação</button>{{/if}}</div>{{/if}}
+  {{/if}}
+  {{#if narrador}}
+    <h3>Sorteios (só você vê)</h3>
+    <div class="us-barra">{{#each sorteios}}<button type="button" data-action="sortear" data-tipo="{{id}}"><i class="fa-solid fa-shuffle"></i> {{nome}}</button>{{/each}}</div>
+    <h3>Preparar</h3>
+    <div class="us-barra"><button type="button" data-action="ambiente"><i class="fa-solid fa-house"></i> Gerar ambiente</button><button type="button" data-action="importar"><i class="fa-solid fa-book"></i> Importar livro, dons e tabelas</button><button type="button" data-action="limparCaso">Zerar o caso</button></div>
+    <h3>O que o Monokuma nunca faz</h3>
+    <ul class="us-regras"><li>Não quebra as regras que criou. Só acrescenta.</li><li>Não mente sobre as regras nem no Arquivo.</li><li>Não confirma nem nega uma tese.</li><li>Não aponta o culpado.</li></ul>
   {{/if}}
 </div>

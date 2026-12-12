@@ -1,0 +1,129 @@
+<div class="us-ficha">
+  <header class="us-topo">
+    <button type="button" class="us-retrato" data-action="trocarImagem" aria-label="Trocar imagem"><img src="{{doc.img}}" alt="{{doc.name}}"></button>
+    <div class="us-identidade">
+      <input class="us-nome" type="text" name="name" value="{{doc.name}}" placeholder="Nome" aria-label="Nome">
+      {{#if completo}}
+      {{#if s.vivo}}
+      <div class="us-trilhas">
+        <div class="us-trilha esperanca"><span>Esperança</span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=esperanca acao="ponto" campo="system.esperanca.value" rotulo="Esperança"}}</div>
+          {{#if editavel}}<button type="button" class="us-mini" data-action="cena" title="Você pediu algo e ouviu um não, ou cedeu algo que custava">Terminei uma cena</button>{{/if}}</div>
+        <div class="us-trilha desespero"><span>Desespero</span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=desespero acao="ponto" campo="system.desespero.value" rotulo="Desespero"}}</div>
+          {{#if editavel}}<button type="button" class="us-mini" data-action="desespero">Ganhar</button><button type="button" class="us-mini" data-action="aliviar">Aliviar</button>{{/if}}</div>
+      </div>
+      <div class="us-linha us-tipo"><strong class="us-faixa">{{faixa}}</strong><select name="system.tipoDesespero" aria-label="Tipo de Desespero"><option value="">Sem tipo de Desespero</option>{{#each tipos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></div>
+      <p class="us-nota">{{#if tipo}}Sinal: {{tipo.sinal}}. O que ajuda: {{tipo.ajuda}}. {{/if}}{{alivio}}</p>
+      {{else}}<p>Agora é {{#if kub}}<strong>{{kub.nome}}</strong>, filhote do Monokuma{{else}}um Monokub. Escolha qual na aba Monokub{{/if}}.</p>{{/if}}
+      <div class="us-condicoes">
+        {{#if s.vivo}}{{#each condicoes}}<button type="button" data-action="condicao" data-condicao="{{id}}" class="us-etiqueta {{#if ligada}}ligada{{/if}}" title="{{dica}}" aria-pressed="{{#if ligada}}true{{else}}false{{/if}}">{{nome}}</button>{{/each}}{{/if}}
+        <label class="us-vivo"><input type="checkbox" name="system.vivo" {{checked s.vivo}}> Vivo</label>
+      </div>
+      {{else}}
+      <p><strong>{{s.frases.talento}}</strong></p><p>{{s.frases.fachada}}</p>
+      {{/if}}
+    </div>
+  </header>
+  {{#if completo}}
+  <nav class="us-abas tabs">
+    {{#each abas}}<a class="{{ativa}}" data-action="tab" data-group="principal" data-tab="{{id}}">{{nome}}</a>{{/each}}
+  </nav>
+  <div class="us-corpo">
+    <section class="tab {{ativa.pericias}}" data-group="principal" data-tab="pericias">
+      <p class="us-nota">Clique no nome para rolar. As bolinhas marcam o treino: uma é treinada (+2), duas é especialista (+4).</p>
+      <div class="us-atributos">
+        {{#each atributos}}
+        <div class="us-atributo">
+          <button type="button" class="us-grande" data-action="rolar" data-atributo="{{id}}" title="{{dica}}"><i class="fa-solid {{icone}}"></i> {{nome}}</button>
+          <input type="number" name="system.atributos.{{id}}" value="{{base}}" min="-5" max="10" aria-label="{{nome}}">
+          <small>{{#if pesa}}agora {{atual}}{{/if}}</small>
+          <ul>{{#each pericias}}<li class="{{#if treinada}}treinada{{/if}}"><button type="button" class="us-pericia" data-action="rolarPericia" data-pericia="{{id}}" title="{{dica}}. {{nivel}}."><span>{{nome}}</span><b>{{total}}</b></button><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=pontos acao="ponto" campo=(concat "system.pericias." id) rotulo=nome}}</div></li>{{/each}}</ul>
+        </div>
+        {{/each}}
+      </div>
+    </section>
+    <section class="tab {{ativa.pessoa}}" data-group="principal" data-tab="pessoa">
+      <div class="us-barra">
+        {{#if editavel}}<button type="button" data-action="sortear"><i class="fa-solid fa-shuffle"></i> Sortear frases vazias</button>{{/if}}
+        {{#if narra}}<button type="button" data-action="complicar"><i class="fa-solid fa-hand-holding"></i> Oferecer complicação</button>{{/if}}
+      </div>
+      {{#each frases}}
+      <label class="us-frase"><span>{{nome}}</span><textarea name="system.frases.{{id}}" rows="2" placeholder="{{dica}}">{{valor}}</textarea></label>
+      {{/each}}
+      <div class="us-tres dois">
+        <label><span>Pronomes</span><input type="text" name="system.pronomes" value="{{s.pronomes}}"></label>
+        <label><span>Voz ou gesto (opcional)</span><input type="text" name="system.voz" value="{{s.voz}}" placeholder="Algo que a mesa reconheça"></label>
+      </div>
+      <h3>Dons {{#if editavel}}<button type="button" class="us-mini" data-action="criarItem" data-tipo="dom">Novo</button>{{/if}}</h3>
+      <ul class="us-lista">
+        {{#each dons}}
+        <li class="draggable" data-item-id="{{id}}"><button type="button" class="us-ponto {{#unless system.usado}}cheio{{/unless}}" data-action="usarDom" aria-label="Marcar uso de {{name}}" title="Cheio: disponível neste capítulo"></button>
+          <div><a data-action="abrirItem">{{name}}</a> <em>{{system.gatilho}}</em><p>{{system.descricao}}{{#if system.melhorado}}. <strong>Melhoria:</strong> {{system.melhoria}}{{/if}}</p></div>
+          {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">Opcional, no máximo dois. Arraste da pasta Dons, na aba Itens, ou crie o seu.</li>{{/each}}
+      </ul>
+      <div class="us-tres dois">
+        <label><span>Avanços para gastar</span><input type="number" name="system.avancos" value="{{s.avancos}}" min="0"></label>
+        <label><span>Monocoins</span><input type="number" name="system.moedas" value="{{s.moedas}}" min="0"></label>
+      </div>
+      {{#if editavel}}<div class="us-barra"><button type="button" data-action="monomono"><i class="fa-solid fa-coins"></i> Máquina MonoMono (1 Monocoin)</button></div>{{/if}}
+    </section>
+    <section class="tab {{ativa.dossie}}" data-group="principal" data-tab="dossie">
+      <p class="us-nota">Uma frase para cada. O capítulo Dossiê do livro traz mais perguntas.</p>
+      {{#each dossie}}<label class="us-frase"><span>{{nome}}</span><textarea name="system.dossie.{{id}}" rows="2">{{valor}}</textarea></label>{{/each}}
+    </section>
+    <section class="tab {{ativa.lacos}}" data-group="principal" data-tab="lacos">
+      <p class="us-nota">O que o seu personagem sente. O nível soma quando você age por essa pessoa e subtrai quando age contra ela. Passado em comum é opcional.</p>
+      {{#each lacos}}
+      <div class="us-laco">
+        <input type="text" name="system.lacos.{{@index}}.alvo" value="{{alvo}}" placeholder="Com quem" aria-label="Com quem">
+        <select name="system.lacos.{{@index}}.nivel" data-dtype="Number" aria-label="Nível do laço">{{#each niveis}}<option value="{{n}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+        <input type="text" name="system.lacos.{{@index}}.frase" value="{{frase}}" placeholder="O que essa pessoa é para você" aria-label="Frase do laço">
+        {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarLaco" data-i="{{@index}}" aria-label="Apagar laço"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        <input type="text" class="us-passado" name="system.lacos.{{@index}}.passado" value="{{passado}}" placeholder="Passado em comum, se houver: o que eram e o que ficou sem resposta" aria-label="Passado em comum">
+      </div>
+      {{else}}<p class="us-vazio">Todos começam como conhecidos. Crie um laço quando alguém passar a importar.</p>{{/each}}
+      {{#if editavel}}<div class="us-barra"><button type="button" data-action="novoLaco"><i class="fa-solid fa-plus"></i> Novo laço</button></div>{{/if}}
+    </section>
+    <section class="tab {{ativa.provas}}" data-group="principal" data-tab="provas">
+      <h3>Balas da Verdade</h3>
+      <ul class="us-lista">
+        {{#each provas}}
+        <li class="draggable {{#if usada}}usada{{/if}}" data-item-id="{{item.id}}"><img src="{{item.img}}" alt="">
+          <div><a data-action="abrirItem">{{item.name}}</a> <em>{{item.system.onde}}{{#unless item.system.completa}} · incompleta{{/unless}}{{#if usada}} · já apresentada{{/if}}</em><p>{{item.system.descricao}}</p></div>
+          {{#if ../editavel}}<button type="button" data-action="cortar">Cortar debate</button>
+          <button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{item.name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">As pistas que você encontrar aparecem aqui.</li>{{/each}}
+      </ul>
+      <h3>Objetos e presentes {{#if editavel}}<button type="button" class="us-mini" data-action="criarItem" data-tipo="objeto">Novo</button>{{/if}}</h3>
+      <ul class="us-lista">
+        {{#each objetos}}<li class="draggable" data-item-id="{{id}}"><img src="{{img}}" alt=""><div><a data-action="abrirItem">{{name}}</a><p>{{system.uso}}</p></div>
+          {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">Bolsos vazios.</li>{{/each}}
+      </ul>
+      <h3>Plano {{#if editavel}}<button type="button" class="us-mini" data-action="criarItem" data-tipo="plano">Novo</button>{{/if}}</h3>
+      <ul class="us-lista">
+        {{#each planos}}<li data-item-id="{{id}}"><img src="{{img}}" alt=""><div><a data-action="abrirItem">{{name}}</a></div>
+          {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarItem" aria-label="Apagar {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>
+        {{else}}<li class="us-vazio">Só para quem combinou um assassinato com o narrador.</li>{{/each}}
+      </ul>
+    </section>
+    <section class="tab {{ativa.diario}}" data-group="principal" data-tab="diario">
+      <textarea class="us-diario" name="system.diario" aria-label="Diário" placeholder="Suspeitas, horários, quem estava onde, o que ainda dói.">{{s.diario}}</textarea>
+    </section>
+    {{#unless s.vivo}}
+    <section class="tab {{ativa.monokub}}" data-group="principal" data-tab="monokub">
+      <label class="us-linha"><span>Filhote</span><select name="system.monokub.qual"><option value="">Escolha um Monokub</option>{{#each kubs}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+      {{#if kub}}<div class="us-kub" style="--us-kub: {{kub.cor}}"><strong>{{kub.nome}}</strong><p>{{kub.jeito}}. Defeito: {{kub.defeito}}.</p></div>{{/if}}
+      <div class="us-trilhas"><div class="us-trilha"><span>Pontos de Travessura</span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=pontosKub acao="ponto" campo="system.monokub.pontos" rotulo="Pontos de Travessura"}}</div></div>
+        <div class="us-trilha"><span>Lembranças</span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=lembrancas acao="ponto" campo="system.monokub.lembrancas" rotulo="Lembranças"}}</div></div></div>
+      <div class="us-duas">
+        <div><h3>Atrapalhar (ganha 1)</h3><ul class="us-lista">{{#each travessuras}}<li><div><strong>{{nome}}</strong><p>{{texto}}</p></div>{{#if ../editavel}}<button type="button" data-action="monokub" data-tipo="{{tipo}}" data-id="{{id}}">Fazer</button>{{/if}}</li>{{/each}}</ul></div>
+        <div><h3>Ajudar (gasta)</h3><ul class="us-lista">{{#each ajudas}}<li><div><strong>{{nome}} ({{custo}})</strong><p>{{texto}}</p></div>{{#if ../editavel}}<button type="button" data-action="monokub" data-tipo="{{tipo}}" data-id="{{id}}">Usar</button>{{/if}}</li>{{/each}}</ul>
+          <p class="us-nota"><strong>Empurrãozinho (1):</strong> clique no botão do cartão da rolagem, no chat.</p></div>
+      </div>
+      <p class="us-nota">Nunca diga quem é o culpado nem se uma pista é verdadeira.</p>
+    </section>
+    {{/unless}}
+  </div>
+  {{/if}}
+</div>

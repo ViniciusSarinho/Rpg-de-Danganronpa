@@ -4,41 +4,55 @@
     <div class="us-identidade"><input class="us-nome" type="text" name="name" value="{{doc.name}}" aria-label="Nome"></div>
   </header>
   {{#if ehProva}}
-  <div class="us-tres">
-    <label><span>Pilar</span><select name="system.pilar">{{#each pilares}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
-    <label><span>Força</span><select name="system.forca" data-dtype="Number">{{#each forcas}}<option value="{{n}}" {{#if sel}}selected{{/if}}>{{n}} · {{nome}}</option>{{/each}}</select></label>
-    <label><span>Situação</span><select name="system.estado">{{#each estados}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
-  </div>
   <label class="us-frase"><span>O que se percebe</span><textarea name="system.descricao" rows="4" placeholder="Só fatos. A conclusão é da turma.">{{s.descricao}}</textarea></label>
   <label class="us-frase"><span>Onde foi achada</span><input type="text" name="system.onde" value="{{s.onde}}"></label>
-  {{#if narra}}<fieldset class="us-narra"><legend>Só quem narra</legend>
-    <label class="us-frase"><span>O que isso prova de verdade</span><textarea name="system.verdade" rows="3">{{s.verdade}}</textarea></label>
-    <label class="us-vivo"><input type="checkbox" name="system.essencial" {{checked s.essencial}}> Pista essencial: quem procurar no lugar certo acha, sem depender do dado</label></fieldset>{{/if}}
+  <label class="us-vivo"><input type="checkbox" name="system.completa" {{checked s.completa}}> A pista está completa</label>
+  {{#if narra}}<fieldset class="us-narra"><legend>Só para o narrador</legend>
+    <div class="us-tres">
+      <label><span>Tipo</span><select name="system.tipo">{{#each tipos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+      <label><span>Dificuldade</span><input type="number" name="system.dificuldade" value="{{s.dificuldade}}" min="0" max="40"></label>
+      <label><span>Situação</span><select name="system.estado">{{#each estados}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    </div>
+    <label class="us-frase"><span>Versão incompleta, para sucesso parcial</span><textarea name="system.incompleta" rows="2" placeholder="O que se percebe quando falta uma parte">{{s.incompleta}}</textarea></label>
+    <label class="us-frase"><span>O que isso prova de verdade</span><textarea name="system.verdade" rows="3">{{s.verdade}}</textarea></label></fieldset>{{/if}}
   {{/if}}
   {{#if ehObjeto}}
   <label class="us-frase"><span>Como é</span><textarea name="system.descricao" rows="3">{{s.descricao}}</textarea></label>
-  <label class="us-frase"><span>Para que serve</span><textarea name="system.uso" rows="3">{{s.uso}}</textarea></label>
-  <label class="us-linha"><span>Perigo (0 a 3)</span><select name="system.perigo" data-dtype="Number">{{#each perigos}}<option value="{{n}}" {{#if sel}}selected{{/if}}>{{n}}</option>{{/each}}</select></label>
+  <label class="us-frase"><span>Para que serve, ou para quem é</span><textarea name="system.uso" rows="3">{{s.uso}}</textarea></label>
   {{/if}}
   {{#if ehDom}}
   <label class="us-frase"><span>Quando</span><input type="text" name="system.gatilho" value="{{s.gatilho}}"></label>
-  <label class="us-frase"><span>O que acontece</span><textarea name="system.descricao" rows="4">{{s.descricao}}</textarea></label>
+  <label class="us-frase"><span>O que acontece</span><textarea name="system.descricao" rows="3">{{s.descricao}}</textarea></label>
+  <label class="us-frase"><span>Melhoria, por 1 avanço</span><textarea name="system.melhoria" rows="2">{{s.melhoria}}</textarea></label>
+  <label class="us-frase"><span>Preço, se houver</span><input type="text" name="system.preco" value="{{s.preco}}"></label>
+  <label class="us-vivo"><input type="checkbox" name="system.melhorado" {{checked s.melhorado}}> Já foi melhorado</label>
   <label class="us-vivo"><input type="checkbox" name="system.usado" {{checked s.usado}}> Usado neste capítulo</label>
   {{/if}}
   {{#if ehPlano}}
+  <p class="us-nota">Só o dono desta ficha e o narrador leem.</p>
   <div class="us-tres dois">
     <label><span>Contra quem</span><input type="text" name="system.alvo" value="{{s.alvo}}"></label>
-    <label><span>Por quê</span><input type="text" name="system.motivo" value="{{s.motivo}}"></label>
+    <label><span>Motivo: por que essa pessoa, e por que agora?</span><input type="text" name="system.motivo" value="{{s.motivo}}"></label>
   </div>
   {{#each passos}}
   <fieldset><legend>{{nome}}</legend>
     <textarea name="system.{{id}}.texto" rows="2" placeholder="{{dica}}" aria-label="{{nome}}">{{texto}}</textarea>
-    <div class="us-linha"><select name="system.{{id}}.atributo" aria-label="Atributo de {{nome}}">{{#each atributos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
-      <button type="button" data-action="rolarPilar" data-pilar="{{id}}"><i class="fa-solid fa-dice-d20"></i> Rolar</button>{{#if pistas}}<span>{{pistas}} pista(s)</span>{{/if}}</div>
+    <label class="us-vivo"><input type="checkbox" name="system.{{id}}.preparado" {{checked preparado}}> Preparado em cena: +3 na disputa de {{disputa}}</label>
+    <div class="us-linha"><span>Esconder a pista {{protege}} com</span><select name="system.{{id}}.pericia" aria-label="Perícia para esconder">{{#each pericias}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+      <button type="button" data-action="rolarPilar" data-pilar="{{id}}">Rolar, DT 12</button><strong>{{ajusteTexto}}</strong></div>
   </fieldset>
   {{/each}}
-  <label class="us-frase"><span>Último gesto da vítima</span><textarea name="system.gesto" rows="2" placeholder="Quem interpreta a vítima escolhe: uma pista verdadeira, mas incompleta">{{s.gesto}}</textarea></label>
-  {{#if narra}}<fieldset class="us-narra"><legend>Só quem narra</legend><div class="us-barra"><label class="us-vivo"><input type="checkbox" name="system.aprovado" {{checked s.aprovado}}> Plano aprovado</label>
-    <button type="button" data-action="pistasFixas">Criar pistas do motivo e do gesto</button></div></fieldset>{{/if}}
+  <fieldset><legend>Pistas</legend>
+    <label class="us-linha"><span>A pista Decisiva está no pilar</span><select name="system.pilarDecisiva">{{#each decisivas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <div class="us-linha"><button type="button" data-action="sortearAleatoria"><i class="fa-solid fa-dice"></i> Pista aleatória (1d12)</button><p>{{#if sorte}}<strong>{{s.aleatoria}}. {{sorte.ficou}}.</strong> {{sorte.entrega}}.{{else}}Ainda não sorteada.{{/if}}</p></div>
+    <label class="us-frase"><span>Último gesto da vítima</span><input type="text" name="system.gesto" value="{{s.gesto}}" placeholder="O que ela tenta deixar"></label>
+    <div class="us-linha"><button type="button" data-action="rolarGesto">Rolar o gesto</button><select name="system.gestoResultado" aria-label="Pista da vítima">{{#each gestos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></div>
+    <p class="us-nota">O culpado pode rolar uma vez, com Investigação ou Mão Leve, contra o total da vítima. Se vencer, mude a lista acima para “Não há”.</p>
+    <table class="us-tabela"><thead><tr><th>Pista</th><th>DT</th><th>O que é</th></tr></thead><tbody>{{#each pistas}}<tr><td>{{nome}}</td><td>{{dt}}</td><td>{{nota}}</td></tr>{{/each}}</tbody></table>
+  </fieldset>
+  <label class="us-frase"><span>Álibi: o que você vai dizer, e onde isso tem um furo?</span><textarea name="system.alibi" rows="2">{{s.alibi}}</textarea></label>
+  <label class="us-frase"><span>A verdade em três frases</span><textarea name="system.verdade" rows="3">{{s.verdade}}</textarea></label>
+  <label class="us-frase"><span>O que o Arquivo Monokuma deixa de fora</span><input type="text" name="system.omite" value="{{s.omite}}"></label>
+  {{#if narra}}<div class="us-barra"><button type="button" data-action="criarPistas"><i class="fa-solid fa-folder-plus"></i> Criar pistas do caso</button></div>{{/if}}
   {{/if}}
 </div>

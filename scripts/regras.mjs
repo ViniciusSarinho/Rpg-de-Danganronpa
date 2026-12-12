@@ -1,18 +1,18 @@
 /**
- * Regras puras do Último Sinal. Nada aqui depende do Foundry, para poder ser testado sozinho.
+ * Regras puras do jogo. Nada aqui depende do Foundry, para poder ser testado sozinho.
  */
 export const LIMITES = Object.freeze({
-  custo: 10, pleno: 17, bonusMax: 8, bonusMin: -5,
-  folegoMax: 5, folegoInicial: 3, pressaoMax: 6, pressaoPosColapso: 3, lacoMax: 3, marcasPorPergunta: 3
+  esperancaMax: 5, esperancaInicial: 3,
+  desesperoMax: 10, desesperoTenso: 4, desesperoNoLimite: 7, desesperoPosColapso: 5,
+  alivioPorCapitulo: 4, pisoMax: 3, lacoMax: 3, pontosMonokub: 5, pontosMonokubInicio: 2
 });
+export const DIFICULDADES = Object.freeze({ facil: 8, media: 12, dificil: 16, extrema: 20, ultimate: 24 });
+export const BONUS_PERICIA = Object.freeze([0, 2, 4]);
 
 export const limitar = (n, min, max) => Math.min(max, Math.max(min, Number(n) || 0));
 
-/** Soma as partes do bônus e aplica o teto e o piso. */
-export function somarBonus(partes) {
-  const bruto = partes.reduce((s, p) => s + (Number(p.valor) || 0), 0);
-  return limitar(bruto, LIMITES.bonusMin, LIMITES.bonusMax);
-}
+/** Soma as partes do bônus. Não há teto nem piso. */
+export const somarBonus = partes => partes.reduce((s, p) => s + (Number(p.valor) || 0), 0);
 
 /** Vantagem e desvantagem não acumulam: uma cancela a outra. */
 export function escolherD20(dados, modo = "normal") {
@@ -21,36 +21,68 @@ export function escolherD20(dados, modo = "normal") {
   return dados[0];
 }
 
-/** Grau do resultado: "pleno", "custo" ou "complicacao". Um 20 natural é sempre pleno. */
-export function avaliar(d20, bonus) {
+/**
+ * Compara com a dificuldade. Sem dificuldade (0), devolve só o total.
+ * 5 acima: total. Igual ou acima: sucesso. Até 4 abaixo: parcial. Mais que isso: falha.
+ */
+export function avaliar(d20, bonus, dt) {
   const total = d20 + bonus;
-  if (d20 === 20 || total >= LIMITES.pleno) return { total, grau: "pleno" };
-  if (d20 !== 1 && total >= LIMITES.custo) return { total, grau: "custo" };
-  return { total, grau: "complicacao" };
+  if (!dt) return { total, grau: null };
+  if (d20 === 20) return { total, grau: "total" };
+  if (d20 === 1) return { total, grau: "falha" };
+  if (total >= dt + 5) return { total, grau: "total" };
+  if (total >= dt) return { total, grau: "sucesso" };
+  if (total >= dt - 4) return { total, grau: "parcial" };
+  return { total, grau: "falha" };
 }
 
-/** Quanto o Laço muda a rolagem. Ajudar soma o nível; prejudicar subtrai. */
+/** Quanto o laço muda a rolagem. Agir por alguém soma o nível; agir contra subtrai. */
 export function bonusDeLaco(nivel, direcao) {
   const n = limitar(nivel, -LIMITES.lacoMax, LIMITES.lacoMax);
-  if (direcao === "ajudar") return n;
-  if (direcao === "prejudicar") return n ? -n : 0;
+  if (direcao === "por") return n;
+  if (direcao === "contra") return n ? -n : 0;
   return 0;
 }
 
-/** Pressão que sobe ao máximo vira Colapso e volta ao meio da trilha. */
-export function aplicarPressao(atual, delta) {
-  const novo = limitar(atual + delta, 0, LIMITES.pressaoMax);
-  if (delta > 0 && novo === LIMITES.pressaoMax) return { pressao: LIMITES.pressaoPosColapso, colapso: true };
-  return { pressao: novo, colapso: false };
+/** Quanto de Desespero entra de fato. "barra" é o resultado de Compostura; "aguentar" gasta 1 de Esperança. */
+export function ganhoDeDesespero(base, { barra = "nao", aguentar = false } = {}) {
+  let n = Math.max(0, Number(base) || 0);
+  if (n >= 2 && (barra === "sucesso" || barra === "total")) n = Math.floor(n / 2);
+  else if (n >= 2 && barra === "parcial") n -= 1;
+  if (aguentar) n -= 2;
+  return Math.max(0, n);
 }
 
-/** Pistas deixadas por um pilar do Plano. Nunca zero: todo crime precisa ter solução. */
-export const pistasDoPilar = grau => ({ pleno: 1, custo: 2, complicacao: 3 })[grau];
+/** Ao chegar a 10 vem o Colapso, e o Desespero volta para 5. */
+export function aplicarDesespero(atual, ganho) {
+  const novo = limitar(atual + ganho, 0, LIMITES.desesperoMax);
+  if (ganho > 0 && novo === LIMITES.desesperoMax) return { desespero: LIMITES.desesperoPosColapso, colapso: true };
+  return { desespero: novo, colapso: false };
+}
 
-/** Efeito de um argumento no Julgamento. */
-export const efeitoNoJulgamento = grau => ({
-  pleno: { marcas: 2, tumulto: 0 }, custo: { marcas: 1, tumulto: 1 }, complicacao: { marcas: 0, tumulto: 1 }
-})[grau];
+/** O mínimo a que o Desespero pode descer: 0, 1, 2 e 3 do capítulo 4 em diante. */
+export const pisoDoCapitulo = capitulo => limitar(capitulo - 1, 0, LIMITES.pisoMax);
+
+/** Quanto alivia de verdade, com o limite de 4 por capítulo e o piso. */
+export function aliviar({ atual, pedido, usado, capitulo }) {
+  const folga = Math.max(0, atual - pisoDoCapitulo(capitulo));
+  return Math.max(0, Math.min(pedido, LIMITES.alivioPorCapitulo - usado, folga));
+}
+
+export const faixaDeDesespero = n => n >= LIMITES.desesperoNoLimite ? "No limite" : n >= LIMITES.desesperoTenso ? "Tenso" : "Firme";
+
+/** Ações de investigação de cada jogador. */
+export const acoesPorJogador = n => (n <= 3 ? 6 : n === 4 ? 5 : n === 5 ? 4 : 3);
+
+/** Dificuldade das pistas: a base muda conforme o culpado escondeu bem ou mal. */
+export const PISTA_BASE = Object.freeze({ decisiva: 16, intermediaria: 12, aleatoria: 10, motivo: 12 });
+export const ajusteDaPista = grau => ({ total: 4, sucesso: 2, parcial: 0, falha: -2 })[grau] ?? 0;
+
+/** A disputa de álibi: quem conta vence no empate. */
+export function disputaDeAlibi(conta, investiga) {
+  if (conta >= investiga) return "acredita";
+  return investiga - conta >= 5 ? "encurralado" : "decide";
+}
 
 /** Apura votos {eleitor: alvo}. Empate não condena ninguém. */
 export function apurar(votos) {
@@ -59,4 +91,22 @@ export function apurar(votos) {
   const ordem = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
   const empate = ordem.length > 1 && ordem[0][1] === ordem[1][1];
   return { contagem, ordem, empate, escolhido: ordem.length && !empate ? ordem[0][0] : null };
+}
+
+/**
+ * Quem fala agora. Primeiro os cortes com prova, depois as mãos, depois a ordem da iniciativa.
+ * Quem está fora do tema é pulado. Devolve a próxima fala e a fila que sobra.
+ */
+export function proximaFala({ ordem, vez, maos, fora }) {
+  const fila = maos.filter(m => !fora.includes(m.id));
+  const i = fila.findIndex(m => m.tipo === "corte");
+  const pega = i >= 0 ? i : fila.length ? 0 : -1;
+  if (pega >= 0) {
+    const [m] = fila.splice(pega, 1);
+    return { fala: { id: m.id, tipo: m.tipo, prova: m.prova ?? null, segundos: m.tipo === "corte" ? 60 : 30 }, maos: fila, vez };
+  }
+  for (let v = vez + 1; v < ordem.length; v++) {
+    if (!fora.includes(ordem[v].id)) return { fala: { id: ordem[v].id, tipo: "vez", prova: null, segundos: 60 }, maos: fila, vez: v };
+  }
+  return { fala: null, maos: fila, vez: ordem.length };
 }

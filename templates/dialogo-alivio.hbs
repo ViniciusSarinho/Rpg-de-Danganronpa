@@ -1,0 +1,6 @@
+<div class="us-form">
+  <p class="us-nota">Ainda pode aliviar {{resta}} neste capítulo. O mínimo é {{piso}}. Para o <strong>apoio de alguém</strong>, a outra pessoa rola Empatia e você clica em “Receber este apoio” no cartão dela.</p>
+  {{#if tipo}}<p class="us-nota"><strong>{{tipo.nome}}.</strong> O que ajuda: {{tipo.ajuda}}.</p>{{/if}}
+  {{#if conforto}}<p class="us-nota"><strong>Seu conforto:</strong> {{conforto}}</p>{{/if}}
+  {{#each formas}}<label class="us-vivo"><input type="radio" name="forma" value="{{id}}" {{#if usada}}disabled{{/if}}> <span><strong>{{nome}}</strong>{{#if valor}} (alivia {{valor}}){{/if}}: {{dica}}{{#if usada}}. Já usado{{/if}}</span></label>{{/each}}
+</div>

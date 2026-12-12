@@ -1,5 +1,5 @@
-<div class="us-cartao {{grau}} {{#if aplicada}}aplicada{{/if}}">
-  <header><img src="{{img}}" alt=""><div><strong>{{titulo}}</strong><span>{{nome}}</span></div></header>
+<div class="us-cartao {{grauId}} {{#if aplicada}}aplicada{{/if}}">
+  <header><img src="{{img}}" alt=""><div><strong>{{titulo}}</strong><span>{{nome}}{{#if dt}} · DT {{dt}}{{/if}}</span></div></header>
   {{#if intencao}}<p class="us-intencao">{{intencao}}</p>{{/if}}
   <div class="us-total"><b>{{total}}</b><div><strong>{{grauNome}}</strong><small>d20: {{d20}}{{#if doisDados}} ({{#each lances}}{{#unless @first}}, {{/unless}}{{this}}{{/each}}, {{modo}}){{/if}} · bônus {{bonusTexto}}</small></div></div>
   <ul class="us-partes">{{#each partesTexto}}<li>{{rotulo}} {{valor}}</li>{{/each}}</ul>
@@ -7,9 +7,10 @@
   {{#if insistida}}<p class="us-nota"><strong>Insistiu:</strong> se deu errado outra vez, o risco anunciado acontece.</p>{{/if}}
   {{#if efeito}}<p class="us-efeito">{{efeito}}{{#if aplicada}} · aplicado{{/if}}</p>{{/if}}
   <div class="us-barra">
-    <button type="button" data-us="invocar">Invocar frase (1 Fôlego)</button><button type="button" data-us="rerrolar">Rolar de novo (1 Fôlego)</button>
-    {{#if podeInsistir}}<button type="button" data-us="insistir">Insistir (+1 Pressão)</button>{{/if}}
-    {{#if julgamento}}<button type="button" data-us="gm-julgamento">Aplicar ao Julgamento</button>{{/if}}
-    {{#if plano}}<button type="button" data-us="gm-pistas">Criar pistas</button>{{/if}}
+    <button type="button" data-us="invocar">Invocar frase (1 de Esperança)</button><button type="button" data-us="rerrolar">Rolar de novo (1 de Esperança)</button>
+    {{#if podeInsistir}}<button type="button" data-us="insistir">Insistir (+1 de Desespero)</button>{{/if}}
+    {{#if aplicar}}<button type="button" data-us="aplicar">{{aplicar}}</button>{{/if}}
+    <button type="button" data-us="inspirar">Inspirar: +2 (1 de Esperança)</button><button type="button" data-us="empurrao">Empurrãozinho: +2 (1 ponto)</button>
+    {{#if apoio}}<button type="button" data-us="receber">Receber este apoio</button>{{/if}}
   </div>
 </div>
