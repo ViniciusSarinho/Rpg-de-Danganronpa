@@ -9,10 +9,8 @@ Sistema para Foundry VTT (v12 e v13): RPG em d20 de interpretação, mistério e
 Na tela inicial, abra **Game Systems**, clique em **Install System** e cole em **Manifest URL**:
 
 ```
-https://github.com/DONO/REPOSITORIO/releases/latest/download/system.json
+https://github.com/ViniciusSarinho/Rpg-de-Danganronpa/releases/latest/download/system.json
 ```
-
-Troque `DONO/REPOSITORIO` pelo endereço deste repositório. Ele precisa ser público, senão o Foundry não consegue baixar.
 
 Depois crie um mundo com o sistema **Último Sinal** e aceite criar o livro de regras, os dons e as tabelas. Shift+J abre o Painel do Mistério.
 
