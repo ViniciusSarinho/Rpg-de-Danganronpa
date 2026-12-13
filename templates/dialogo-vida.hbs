@@ -1,0 +1,12 @@
+<div class="us-form">
+  {{#if dano}}
+  <label><span>Dano</span><select name="dado">{{#each danos}}<option value="{{id}}">{{nome}}</option>{{/each}}</select></label>
+  <label><span>Ou um número certo</span><input type="number" name="quanto" min="0" max="60" placeholder="Deixe vazio para rolar o dado"></label>
+  <label><span>Houve tempo de evitar?</span><select name="evitar"><option value="">Não</option><option value="reflexos">Reflexos, DT 12</option><option value="vigor">Vigor, DT 12</option></select></label>
+  <p class="us-nota">Sucesso total: nenhum dano. Sucesso: metade. Com 0 de Vida a pessoa desmaia, mas não morre.</p>
+  {{else}}
+  {{#each formas}}<label class="us-vivo"><input type="radio" name="forma" value="{{id}}" {{#if @first}}checked{{/if}}> <span><strong>{{nome}}:</strong> {{n}} de Vida</span></label>{{/each}}
+  <label><span>Ou um número certo</span><input type="number" name="quanto" min="0" max="60"></label>
+  <p class="us-nota"><strong>Primeiros socorros:</strong> quem cuida rola Medicina e Ciências, DT 12, e você clica em “Receber estes socorros” no cartão.</p>
+  {{/if}}
+</div>

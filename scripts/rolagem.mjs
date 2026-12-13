@@ -1,5 +1,6 @@
-import { ALIVIOS, ATRIBUTOS, CAMINHO, COLAPSOS, CONDICOES, FRASES, GRAUS, ID, PENALIDADE_CONDICAO, PERICIAS, PILARES, TIPOS_DESESPERO, compat } from "./config.mjs";
-import { LIMITES, ajusteDaPista, aliviar, aplicarDesespero, avaliar, bonusDeLaco, escolherD20, faixaDeDesespero, ganhoDeDesespero, limitar, pisoDoCapitulo, somarBonus } from "./regras.mjs";
+import { ALIVIOS, ATRIBUTOS, CAMINHO, COLAPSOS, CONDICOES, DANOS, FRASES, GRAUS, ID, PENALIDADE_CONDICAO, PERICIAS, PILARES, PRECOS, TIPOS_DESESPERO, compat } from "./config.mjs";
+import { conteudo } from "./conteudo.mjs";
+import { CURA_SOCORRO, LIMITES, danoSofrido, ajusteDaPista, aliviar, aplicarDesespero, avaliar, bonusDeLaco, escolherD20, faixaDeDesespero, ganhoDeDesespero, limitar, pisoDoCapitulo, somarBonus } from "./regras.mjs";
 
 export const sinal = n => (n >= 0 ? `+${n}` : `${n}`);
 const idsDoNarrador = () => game.users.filter(u => u.isGM).map(u => u.id);
@@ -60,7 +61,7 @@ export async function rolar(ator, { atributo = null, pericia = "", dt = 12, titu
       nome: a.nome, pericias: Object.entries(PERICIAS).filter(([, p]) => p.atributo === id)
         .map(([pid, p]) => ({ id: pid, nome: `${p.nome} ${sinal(s.bonusPericia(pid))}`, sel: pid === pericia }))
     })),
-    dts: [["8", "Fácil: 8"], ["12", "Média: 12"], ["16", "Difícil: 16"], ["20", "Extrema: 20"], ["24", "Ultimate: 24"], ["0", "Disputa ou sem dificuldade"]]
+    dts: [["8", "Fácil: 8"], ["12", "Média: 12"], ["16", "Difícil: 16"], ["20", "Extrema: 20"], ["24", "Ultimate: 24"], ["0", "Disputa, ou o narrador não disse"]]
       .map(([v, nome]) => ({ v, nome, sel: Number(v) === dt })),
     talento: s.frases.talento, noLimite: noLimite(s),
     lacos: s.lacos.map((l, i) => ({ i, alvo: l.alvo, nivel: sinal(l.nivel) })).filter(l => l.alvo)
@@ -77,23 +78,38 @@ export async function rolar(ator, { atributo = null, pericia = "", dt = 12, titu
   const extra = Math.trunc(Number(dados.extra) || 0);
   if (extra) partes.push({ rotulo: "Circunstância", valor: extra });
 
-  const modo = dados.modo ?? "normal";
-  const roll = await new Roll(modo === "normal" ? "1d20" : "2d20").evaluate();
+  const coberta = !!dados.coberta;
   const ficha = {
     ator: ator.uuid, nome: ator.name, img: ator.img, pericia,
     titulo: titulo ?? (pericia ? `${PERICIAS[pericia].nome} (${ATRIBUTOS[atributo].nome})` : ATRIBUTOS[atributo].nome),
     intencao: dados.intencao ?? "", dt: Math.max(0, Number(dados.dtOutra) || Number(dados.dt) || 0),
-    lances: roll.dice[0].results.map(r => r.result), modo, partes, frasesUsadas: [], insistida: false, aplicada: false, contexto
+    lances: [], modo: dados.modo ?? "normal", partes, frasesUsadas: [], gastos: 0, rerrolada: false, ajudaram: [], preco: "",
+    insistida: false, aplicada: false, oculta: coberta || sussurro, coberta, contexto
   };
-  const mensagem = {
-    speaker: ChatMessage.getSpeaker({ actor: ator }), rolls: [roll], sound: CONFIG.sounds.dice,
-    content: await montarCartao(ficha), flags: { [ID]: { rolagem: ficha } }
-  };
-  if (sussurro) mensagem.whisper = [...new Set([...idsDoNarrador(), game.user.id])];
-  else ChatMessage.applyRollMode(mensagem, game.settings.get("core", "rollMode"));
+  // Quem rola o dado coberto é o computador do narrador: nem quem pediu vê o resultado.
+  if (coberta) return mesa().pedir("coberta", { ator: ator.id, ficha });
+  return lancar(ator, ficha, sussurro ? [...new Set([...idsDoNarrador(), game.user.id])] : null);
+}
+
+/** Rola o dado e cria o cartão. Com "para", só essas pessoas ficam sabendo que houve uma rolagem. */
+async function lancar(ator, ficha, para = null) {
+  const roll = await rerrolar(ficha);
+  const mensagem = { speaker: ChatMessage.getSpeaker({ actor: ator }), content: await montarCartao(ficha), flags: { [ID]: { rolagem: ficha } } };
+  // Sem "rolls", o Foundry não mostra aos outros que alguém rolou em segredo.
+  if (para) mensagem.whisper = para;
+  else {
+    Object.assign(mensagem, { rolls: [roll], sound: CONFIG.sounds.dice });
+    ChatMessage.applyRollMode(mensagem, game.settings.get("core", "rollMode"));
+  }
   const criada = await ChatMessage.create(mensagem);
-  if (resolver(ficha).d20 === 20 && ator.isOwner) await mudarEsperanca(ator, 1);
+  if (!ficha.coberta && resolver(ficha).d20 === 20 && ator.isOwner) await mudarEsperanca(ator, 1);
   return criada;
+}
+
+/** Roda no computador do narrador. A mesa só fica sabendo que houve uma rolagem. */
+export async function rolarCoberta(ator, ficha) {
+  await avisar(ator.name, "Fez uma rolagem coberta.", { ator });
+  return lancar(ator, { ...ficha, ator: ator.uuid, nome: ator.name, img: ator.img, coberta: true, oculta: true }, idsDoNarrador());
 }
 
 /** Recalcula o resultado a partir dos dados guardados no cartão. */
@@ -110,10 +126,15 @@ async function montarCartao(ficha) {
   if (c.tipo === "gesto") efeito = { total: "Deixa uma pista clara", sucesso: "Deixa uma pista que precisa de interpretação", parcial: "Deixa uma pista que pode ser lida de dois jeitos", falha: "Não deu tempo: não há pista da vítima" }[r.grau];
   if (c.tipo === "cuidar" && r.grau) efeito = `Alivia ${ALIVIOS.cuidar.graus[r.grau]} de Desespero`;
   if (ficha.pericia === "empatia" && c.tipo === "livre" && r.grau) efeito = `Como apoio, alivia ${ALIVIOS.apoio.graus[r.grau]} de Desespero`;
+  if (ficha.pericia === "medicina" && c.tipo === "livre" && r.grau) efeito = `Como primeiros socorros, recupera ${CURA_SOCORRO[r.grau]} de Vida`;
+  const livre = ["livre", "cuidar"].includes(c.tipo), podeGastar = ficha.gastos < LIMITES.esperancaPorRolagem;
   return compat.renderTemplate(`${CAMINHO}/cartao-rolagem.hbs`, {
-    ...ficha, ...r, efeito, grauId: r.grau ?? "livre", grauNome: r.grau ? GRAUS[r.grau].nome : "Compare com a outra pessoa", grauDica: r.grau ? GRAUS[r.grau].dica : "O maior total vence. No empate, vence quem se defende.",
+    ...ficha, ...r, efeito, grauId: r.grau ?? "livre", grauNome: r.grau ? GRAUS[r.grau].nome : "Compare com a outra pessoa", grauDica: r.grau ? GRAUS[r.grau].dica : "O maior total vence. No empate, vence quem se defende.", livre,
     bonusTexto: sinal(r.bonus), partesTexto: ficha.partes.map(p => ({ rotulo: p.rotulo, valor: sinal(p.valor) })), doisDados: ficha.lances.length > 1,
-    podeInsistir: !ficha.insistida && r.grau === "falha" && ["livre", "cuidar"].includes(c.tipo),
+    podeInsistir: !ficha.insistida && r.grau === "falha" && livre,
+    podeInvocar: podeGastar, podeRerrolar: podeGastar && !ficha.rerrolada, vinteCoberto: ficha.coberta && r.d20 === 20,
+    precos: r.grau === "parcial" && c.tipo === "livre" && !ficha.preco ? Object.entries(PRECOS).map(([id, nome]) => ({ id, nome })) : [],
+    socorro: ficha.pericia === "medicina" && c.tipo === "livre" && CURA_SOCORRO[r.grau] > 0,
     aplicar: { pilar: "Aplicar ao Plano", gesto: "Aplicar ao Plano", cuidar: "Aplicar alívio" }[c.tipo] ?? "",
     apoio: ficha.pericia === "empatia" && c.tipo === "livre" && !!r.grau
   });
@@ -128,10 +149,48 @@ export async function mudarDesespero(ator, delta) {
   await ator.update({ "system.desespero.value": r.desespero });
   if (r.colapso) {
     const c = sortear(COLAPSOS);
-    if (c.id === "desmaio") await ator.update({ "system.condicoes.inconsciente": true });
+    await ator.update({ "system.marcos.queda": true, ...(c.id === "desmaio" ? { "system.condicoes.inconsciente": true, "system.condicoes.exausto": true } : {}) });
     await avisar(`${ator.name} entra em Colapso: ${c.nome}`, `${c.texto} Escolha outra reação se fizer mais sentido. O Desespero volta para ${LIMITES.desesperoPosColapso}.`, { ator });
   }
   return r;
+}
+
+/** Soma ou tira Vida. Ninguém morre por isso: a 0, a pessoa cai (ver o gancho preUpdateActor). */
+export async function mudarVida(ator, delta, motivo = "") {
+  const { value, max } = ator.system.vida, nova = limitar(value + delta, 0, max);
+  if (nova === value) return 0;
+  await ator.update({ "system.vida.value": nova });
+  const estado = nova === 0 ? " Cai e fica Inconsciente até o fim da cena." : ator.system.condicoes.ferido ? " Está Ferido." : "";
+  await avisar(ator.name, `${motivo ? `${motivo}: ` : ""}${delta < 0 ? `perde ${value - nova}` : `recupera ${nova - value}`} de Vida e fica com ${nova} de ${max}.${estado}${value - nova >= 5 ? " Anote onde ficou a marca." : ""}`, { ator });
+  return nova - value;
+}
+
+/** Dano: escolhe o dado ou o número, e se houve tempo de evitar. */
+export async function perderVida(ator) {
+  const d = await perguntar(`${ator.name} perde Vida`, "dialogo-vida", { dano: true, danos: Object.entries(DANOS).map(([id, nome]) => ({ id, nome })) }, "Perder Vida", "fa-solid fa-droplet");
+  if (!d) return;
+  const fixo = Math.trunc(Number(d.quanto) || 0);
+  const roll = fixo > 0 ? null : await new Roll(DANOS[d.dado] ? d.dado : "1d4").evaluate();
+  const bruto = roll ? roll.total : fixo;
+  let grau = null, texto = `Dano ${bruto}${roll ? ` (${d.dado})` : ""}`;
+  if (PERICIAS[d.evitar]) {
+    const r = await rolarSimples(ator, d.evitar);
+    grau = avaliar(r.d20, r.total - r.d20, 12).grau;
+    texto += `, ${PERICIAS[d.evitar].nome} ${r.total} contra DT 12 (${GRAUS[grau].nome.toLowerCase()})`;
+  }
+  const sofre = danoSofrido(bruto, grau);
+  if (!sofre) return avisar(ator.name, `${texto}: não perde Vida.`, { ator });
+  return mudarVida(ator, -sofre, texto);
+}
+
+export async function recuperarVida(ator) {
+  const { value, max } = ator.system.vida, metade = Math.floor(max / 2);
+  if (value >= max) return ui.notifications.info("A Vida já está cheia.");
+  const formas = { curativo: ["Curativo da loja", 4], noite: ["Noite de sono", metade], tudo: ["Novo capítulo", max] };
+  const d = await perguntar(`${ator.name} recupera Vida`, "dialogo-vida", { formas: Object.entries(formas).map(([id, [nome, n]]) => ({ id, nome, n })) }, "Recuperar", "fa-solid fa-kit-medical");
+  if (!d) return;
+  const fixo = Math.trunc(Number(d.quanto) || 0), [nome, n] = fixo > 0 ? ["Cura", fixo] : formas[d.forma] ?? [];
+  if (n) return mudarVida(ator, n, nome);
 }
 
 /** Diálogo completo de ganho: quanto, se segura a barra, se gasta Esperança e de que tipo é. */
@@ -194,7 +253,7 @@ export async function abrirAlivio(ator) {
 
 async function salvar(mensagem, ficha, roll) {
   const dados = { content: await montarCartao(ficha), [`flags.${ID}.rolagem`]: ficha };
-  if (roll) dados.rolls = [JSON.stringify(roll.toJSON())];
+  if (roll && !ficha.oculta) dados.rolls = [JSON.stringify(roll.toJSON())];
   return mensagem.update(dados);
 }
 
@@ -204,19 +263,31 @@ async function rerrolar(ficha) {
   return roll;
 }
 
+/** A 1ª Lembrança libera um Cochicho por capítulo; a 2ª, um Empurrãozinho. */
+export const podeDeGraca = (monokub, ajuda) => monokub.lembrancas >= { cochicho: 1, empurrao: 2 }[ajuda] && !monokub.usos.includes(ajuda);
+
 /** Um colega ou um Monokub soma +2 no cartão de outra pessoa. Roda no computador do narrador. */
 export async function somarAjuda(mensagem, ajudante, tipo) {
   const ficha = foundry.utils.deepClone(mensagem?.getFlag(ID, "rolagem"));
   if (!ficha || ficha.aplicada) return;
-  const s = ajudante.system;
+  // Cada colega ajuda uma vez por rolagem.
+  if (ficha.ajudaram.includes(ajudante.id)) return;
+  const s = ajudante.system, k = s.monokub;
+  let valor = 2;
   if (tipo === "inspirar") {
     if (!s.vivo || s.esperanca.value < 1) return;
     await mudarEsperanca(ajudante, -1);
   } else {
-    if (s.vivo || s.monokub.pontos < 1) return;
-    await ajudante.update({ "system.monokub.pontos": s.monokub.pontos - 1 });
+    if (s.vivo) return;
+    // Com a 2ª Lembrança, o primeiro do capítulo para a pessoa escolhida é de graça e vale +3.
+    if (podeDeGraca(k, "empurrao") && fromUuidSync(ficha.ator)?.id === k.pessoa) {
+      valor = 3;
+      await ajudante.update({ "system.monokub.usos": [...k.usos, "empurrao"] });
+    } else if (k.pontos < 1) return;
+    else await ajudante.update({ "system.monokub.pontos": k.pontos - 1 });
   }
-  ficha.partes.push({ rotulo: `${tipo === "inspirar" ? "Inspiração" : "Empurrãozinho"}: ${ajudante.name}`, valor: 2 });
+  ficha.ajudaram.push(ajudante.id);
+  ficha.partes.push({ rotulo: `${tipo === "inspirar" ? "Inspiração" : "Empurrãozinho"}: ${ajudante.name}`, valor, extra: true });
   await salvar(mensagem, ficha);
 }
 
@@ -230,14 +301,14 @@ export function ligarCartao(mensagem, html) {
   if (!ficha) return;
   const ator = fromUuidSync(ficha.ator), eu = meuAluno();
   const dono = !!ator?.isOwner && (mensagem.isAuthor || game.user.isGM);
-  const colega = !!eu && eu.uuid !== ficha.ator;
-  const podem = { inspirar: colega && eu.system.vivo, empurrao: colega && !eu.system.vivo, receber: colega && eu.system.vivo };
+  const colega = !!eu && eu.uuid !== ficha.ator, vivo = colega && eu.system.vivo, ajudou = colega && ficha.ajudaram.includes(eu.id);
+  const podem = { inspirar: vivo && !ajudou, empurrao: colega && !vivo && !ajudou, receber: vivo, socorrer: vivo };
   for (const botao of html.querySelectorAll("[data-us]")) {
     const acao = botao.dataset.us;
     if (ficha.aplicada || !(podem[acao] ?? dono)) { botao.remove(); continue; }
     botao.addEventListener("click", async () => {
       botao.disabled = true;
-      try { await ACOES[acao](mensagem, foundry.utils.deepClone(ficha), ator); }
+      try { await ACOES[acao](mensagem, foundry.utils.deepClone(ficha), ator, botao); }
       finally { botao.disabled = false; }
     });
   }
@@ -259,19 +330,22 @@ const ACOES = {
     const r = await perguntar("Invocar uma frase", "dialogo-frase", { opcoes }, "Gastar 1 de Esperança", "fa-solid fa-sun");
     if (!r?.frase) return;
     ficha.frasesUsadas.push(r.frase);
-    ficha.partes.push({ rotulo: FRASES[r.frase].nome, valor: 3 });
+    ficha.partes.push({ rotulo: FRASES[r.frase].nome, valor: 3, extra: true });
+    ficha.gastos += 1;
     await salvar(mensagem, ficha);
     await mudarEsperanca(ator, -1);
   },
   async rerrolar(mensagem, ficha, ator) {
     if (!temEsperanca(ator)) return;
     const roll = await rerrolar(ficha);
+    Object.assign(ficha, { gastos: ficha.gastos + 1, rerrolada: true });
     await salvar(mensagem, ficha, roll);
     await mudarEsperanca(ator, -1);
   },
   /** +1 de Desespero: tenta de outro jeito depois de uma falha. */
   async insistir(mensagem, ficha, ator) {
-    ficha.insistida = true;
+    // É outra rolagem: o que foi gasto na primeira não vale mais.
+    Object.assign(ficha, { insistida: true, gastos: 0, rerrolada: false, frasesUsadas: [], ajudaram: [], partes: ficha.partes.filter(p => !p.extra) });
     const roll = await rerrolar(ficha);
     await salvar(mensagem, ficha, roll);
     await mudarDesespero(ator, 1);
@@ -280,10 +354,21 @@ const ACOES = {
     if (temEsperanca(meuAluno())) mesa().pedir("ajudar", { mensagem: mensagem.id, ator: meuAluno().id, tipo: "inspirar" });
   },
   empurrao(mensagem) {
-    if (meuAluno().system.monokub.pontos < 1) return ui.notifications.warn("Sem Pontos de Travessura. Atrapalhe alguém antes.");
+    const k = meuAluno().system.monokub;
+    if (k.pontos < 1 && !podeDeGraca(k, "empurrao")) return ui.notifications.warn("Sem Pontos de Travessura. Atrapalhe alguém antes.");
     mesa().pedir("ajudar", { mensagem: mensagem.id, ator: meuAluno().id, tipo: "empurrao" });
   },
   receber: (_m, ficha) => aplicarAlivio(meuAluno(), "apoio", resolver(ficha).grau),
+  socorrer: (_m, ficha) => mudarVida(meuAluno(), CURA_SOCORRO[resolver(ficha).grau] ?? 0, `Primeiros socorros de ${ficha.nome}`),
+  /** Sorteia o preço do sucesso parcial e já aplica o que muda a ficha. */
+  async preco(mensagem, ficha, ator, botao) {
+    const roll = await new Roll("1d6").evaluate();
+    ficha.preco = `${roll.total}. ${conteudo.precos[roll.total - 1]?.[botao.dataset.coluna] ?? ""}`;
+    await salvar(mensagem, ficha);
+    if (/Peso\./.test(ficha.preco)) await mudarDesespero(ator, 1);
+    else if (/Cansaço\./.test(ficha.preco)) await ator.update({ "system.condicoes.exausto": true });
+    else if (/Machucado\./.test(ficha.preco)) await mudarVida(ator, -(await new Roll("1d4").evaluate()).total, "Preço");
+  },
   async aplicar(mensagem, ficha, ator) {
     const c = ficha.contexto, { grau } = resolver(ficha);
     if (c.tipo === "cuidar") { if (await aplicarAlivio(ator, "cuidar", grau) === null) return; }
@@ -300,8 +385,9 @@ const ACOES = {
 
 /** O narrador oferece uma complicação. Aceitar rende 1 de Esperança; recusar é de graça. */
 export async function oferecerComplicacao(ator) {
+  if (ator.system.complicacoes >= LIMITES.complicacoesPorSessao) return ui.notifications.warn(`${ator.name} já aceitou duas complicações nesta sessão.`);
   const r = await perguntar(`Complicação para ${ator.name}`, "dialogo-texto",
-    { rotulo: "O que dá errado por causa de quem essa pessoa é?", dica: "Mude a situação; não anule a ação. Recusar é de graça." }, "Oferecer", "fa-solid fa-hand-holding");
+    { rotulo: "Qual frase, o que a pessoa faz e o que dá errado?", dica: "Precisa nascer da Fachada, do Segredo ou do Sonho e custar algo de verdade. Recusar é de graça." }, "Oferecer", "fa-solid fa-hand-holding");
   if (!r?.texto) return;
   return ChatMessage.create({
     content: await compat.renderTemplate(`${CAMINHO}/cartao-oferta.hbs`, { nome: ator.name, texto: r.texto }),
@@ -319,7 +405,10 @@ export function ligarOferta(mensagem, html) {
       const aceitou = botao.dataset.oferta === "aceitar";
       html.querySelectorAll("[data-oferta]").forEach(b => b.remove());
       await ator.setFlag(ID, `ofertas.${mensagem.id}`, true);
-      if (aceitou) await mudarEsperanca(ator, 1);
+      if (aceitou) {
+        await ator.update({ "system.complicacoes": Math.min(ator.system.complicacoes + 1, LIMITES.complicacoesPorSessao), "system.marcos.queda": true });
+        await mudarEsperanca(ator, 1);
+      }
       await avisar(ator.name, aceitou ? "Aceita a complicação e ganha 1 de Esperança." : "Recusa a complicação.", { ator });
     });
   }

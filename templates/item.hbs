@@ -18,7 +18,9 @@
   {{/if}}
   {{#if ehObjeto}}
   <label class="us-frase"><span>Como é</span><textarea name="system.descricao" rows="3">{{s.descricao}}</textarea></label>
-  <label class="us-frase"><span>Para que serve, ou para quem é</span><textarea name="system.uso" rows="3">{{s.uso}}</textarea></label>
+  <label class="us-frase"><span>O que faz quando usado</span><textarea name="system.uso" rows="3">{{s.uso}}</textarea></label>
+  <div class="us-tres dois"><label><span>Tipo, se for presente</span><select name="system.tipo"><option value="">Não é presente</option>{{#each presentes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <label><span>Quem deu</span><input type="text" name="system.de" value="{{s.de}}"></label></div>
   {{/if}}
   {{#if ehDom}}
   <label class="us-frase"><span>Quando</span><input type="text" name="system.gatilho" value="{{s.gatilho}}"></label>
@@ -47,7 +49,7 @@
     <div class="us-linha"><button type="button" data-action="sortearAleatoria"><i class="fa-solid fa-dice"></i> Pista aleatória (1d12)</button><p>{{#if sorte}}<strong>{{s.aleatoria}}. {{sorte.ficou}}.</strong> {{sorte.entrega}}.{{else}}Ainda não sorteada.{{/if}}</p></div>
     <label class="us-frase"><span>Último gesto da vítima</span><input type="text" name="system.gesto" value="{{s.gesto}}" placeholder="O que ela tenta deixar"></label>
     <div class="us-linha"><button type="button" data-action="rolarGesto">Rolar o gesto</button><select name="system.gestoResultado" aria-label="Pista da vítima">{{#each gestos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></div>
-    <p class="us-nota">O culpado pode rolar uma vez, com Investigação ou Mão Leve, contra o total da vítima. Se vencer, mude a lista acima para “Não há”.</p>
+    <p class="us-nota">O culpado pode rolar uma vez, com Investigação ou Mão Leve, contra o total da vítima. Se vencer, mude a lista acima para “Não há”. Se vencer por 5 ou mais, também pode alterar a pista para apontar outra pessoa.</p>
     <table class="us-tabela"><thead><tr><th>Pista</th><th>DT</th><th>O que é</th></tr></thead><tbody>{{#each pistas}}<tr><td>{{nome}}</td><td>{{dt}}</td><td>{{nota}}</td></tr>{{/each}}</tbody></table>
   </fieldset>
   <label class="us-frase"><span>Álibi: o que você vai dizer, e onde isso tem um furo?</span><textarea name="system.alibi" rows="2">{{s.alibi}}</textarea></label>

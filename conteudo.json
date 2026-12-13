@@ -26,8 +26,8 @@
   },
   {
    "nome": "Sono Leve",
-   "gatilho": "Durante a Noite",
-   "descricao": "Você ouviu algo. O narrador diz o quê e mais ou menos a hora",
+   "gatilho": "Durante a Noite, mesmo dormindo",
+   "descricao": "Se algo aconteceu no seu andar, você ouviu. O narrador diz o quê e mais ou menos a hora",
    "melhoria": "E de que lado veio"
   },
   {
@@ -44,7 +44,7 @@
   },
   {
    "nome": "Cara de Pôquer",
-   "gatilho": "Quando tentam ler você",
+   "gatilho": "Quando tentam ler você ou insistem num pedido",
    "descricao": "Quem tentou rola com desvantagem",
    "melhoria": "Vale duas vezes por capítulo"
   },
@@ -56,9 +56,9 @@
   },
   {
    "nome": "Boca de Ouro",
-   "gatilho": "Ao ser recusado",
-   "descricao": "A outra pessoa precisa oferecer algo menor no lugar",
-   "melhoria": "Você escolhe entre duas ofertas"
+   "gatilho": "Quando uma Oferta sua é recusada",
+   "descricao": "Faça outra Oferta na mesma cena, com vantagem",
+   "melhoria": "E a pessoa ganha 2 de Esperança se ceder"
   },
   {
    "nome": "Guardião de Segredos",
@@ -92,9 +92,9 @@
   },
   {
    "nome": "Corpo Fechado",
-   "gatilho": "Ao ficar Ferido",
-   "descricao": "Ignore a condição até o fim da cena",
-   "melhoria": "Ignore até o fim do capítulo"
+   "gatilho": "Ao perder Vida",
+   "descricao": "Reduza o dano à metade",
+   "melhoria": "Reduza a zero"
   },
   {
    "nome": "Reação Relâmpago",
@@ -104,8 +104,8 @@
   },
   {
    "nome": "Segunda Chance",
-   "gatilho": "Ao desmaiar",
-   "descricao": "Fique de pé por mais uma cena",
+   "gatilho": "Ao desmaiar ou chegar a 0 de Vida",
+   "descricao": "Fique de pé, com 1 de Vida, até o fim da cena",
    "melhoria": "E role com vantagem nela"
   },
   {
@@ -146,26 +146,336 @@
   }
  ],
  "presentes": [
-  "Pente sem um dente",
-  "Chá de rosa já vencido",
-  "Meias de urso",
-  "Caderno com uma página arrancada",
-  "Baralho com cinco ases",
-  "Vaso com uma semente",
-  "Perfume sem cheiro",
-  "Óculos de mergulho",
-  "Medalha de segundo lugar",
-  "Pelúcia sem um olho",
-  "Caixinha de música desafinada",
-  "Mapa de uma cidade que não existe",
-  "Câmera de brinquedo que funciona",
-  "Lanterna pequena",
-  "Livro de receitas manchado",
-  "Cachecol feito à mão",
-  "Canivete cego",
-  "Rádio que só pega chiado",
-  "Fotografia de um dia que você não lembra",
-  "Bilhete: \"Vale uma pergunta ao Monokuma\""
+  {
+   "nome": "Pente sem um dente",
+   "tipo": "Humor",
+   "uso": "Abre uma fechadura simples, uma vez"
+  },
+  {
+   "nome": "Chá de rosa vencido",
+   "tipo": "Conforto",
+   "uso": "Quem beber dorme profundamente esta noite"
+  },
+  {
+   "nome": "Meias de urso",
+   "tipo": "Humor",
+   "uso": "Seus passos não fazem barulho por uma noite"
+  },
+  {
+   "nome": "Caderno com uma página arrancada",
+   "tipo": "Mistério",
+   "uso": "Riscando com lápis, dá para ler o que foi escrito antes"
+  },
+  {
+   "nome": "Baralho com cinco ases",
+   "tipo": "Humor",
+   "uso": "Vença um empate, uma vez"
+  },
+  {
+   "nome": "Vaso com uma semente",
+   "tipo": "Conforto",
+   "uso": "Cuide dele por dois capítulos. Quando florescer, todos aliviam 1"
+  },
+  {
+   "nome": "Perfume sem cheiro",
+   "tipo": "Arte",
+   "uso": "Apaga um cheiro de uma pessoa ou de um lugar"
+  },
+  {
+   "nome": "Óculos de mergulho",
+   "tipo": "Utilidade",
+   "uso": "Veja no meio de fumaça, gás ou água, por uma cena"
+  },
+  {
+   "nome": "Medalha de segundo lugar",
+   "tipo": "Passado",
+   "uso": "Invoque uma frase sem gastar Esperança, uma vez"
+  },
+  {
+   "nome": "Pelúcia sem um olho",
+   "tipo": "Conforto",
+   "uso": "Segure-a ao ganhar Desespero: ganhe 1 a menos, uma vez"
+  },
+  {
+   "nome": "Caixinha de música desafinada",
+   "tipo": "Arte",
+   "uso": "Toca por dez minutos, sozinha. Todos no andar ouvem"
+  },
+  {
+   "nome": "Mapa de uma cidade que não existe",
+   "tipo": "Mistério",
+   "uso": "Mostra uma passagem que existe aqui. O narrador escolhe qual"
+  },
+  {
+   "nome": "Câmera de brinquedo",
+   "tipo": "Utilidade",
+   "uso": "Tira uma única foto verdadeira. Serve de prova"
+  },
+  {
+   "nome": "Lanterna pequena",
+   "tipo": "Utilidade",
+   "uso": "Ignora o escuro até a pilha acabar, no fim do capítulo"
+  },
+  {
+   "nome": "Livro de receitas manchado",
+   "tipo": "Passado",
+   "uso": "Uma refeição em grupo: quem comer recupera 2 de Vida"
+  },
+  {
+   "nome": "Cachecol feito à mão",
+   "tipo": "Conforto",
+   "uso": "Quem usa não fica Assustado, uma vez"
+  },
+  {
+   "nome": "Canivete cego",
+   "tipo": "Utilidade",
+   "uso": "Corta cordas e fitas. Como arma, causa só 1d4"
+  },
+  {
+   "nome": "Rádio que só pega chiado",
+   "tipo": "Mistério",
+   "uso": "À noite, por um minuto, pega uma voz. O narrador diz uma frase verdadeira sobre a escola"
+  },
+  {
+   "nome": "Foto de um dia que você não lembra",
+   "tipo": "Passado",
+   "uso": "Mostra duas pessoas da turma juntas, antes de tudo isso"
+  },
+  {
+   "nome": "Bilhete dourado",
+   "tipo": "Mistério",
+   "uso": "\"Vale uma pergunta ao Monokuma.\" Fora do julgamento, ele responde sobre uma regra ou sobre o mapa"
+  }
+ ],
+ "loja": [
+  {
+   "nome": "Curativo",
+   "preco": 1,
+   "uso": "Recupera 4 de Vida, sem rolar. Usa uma vez"
+  },
+  {
+   "nome": "Café forte",
+   "preco": 1,
+   "uso": "Tira Exausto até a próxima noite. Você não pode escolher Dormir nessa noite"
+  },
+  {
+   "nome": "Lanterna",
+   "preco": 1,
+   "uso": "Ignora as penalidades do escuro"
+  },
+  {
+   "nome": "Giz e barbante",
+   "preco": 1,
+   "uso": "Marque uma porta. Você saberá se alguém passou por ela esta noite"
+  },
+  {
+   "nome": "Flores",
+   "preco": 1,
+   "uso": "Numa despedida, todos os presentes aliviam 1 de Desespero. Uma vez por capítulo"
+  },
+  {
+   "nome": "Jogo de tabuleiro",
+   "preco": 2,
+   "uso": "Numa cena em grupo, cada um que jogar pode mudar um laço em 1 com outro jogador"
+  },
+  {
+   "nome": "Cadeado",
+   "preco": 2,
+   "uso": "Tranca uma porta ou um armário. Abrir sem a chave exige Trabalho Manual, DT 16"
+  },
+  {
+   "nome": "Luvas",
+   "preco": 2,
+   "uso": "Você não deixa digitais. O recibo, porém, existe"
+  },
+  {
+   "nome": "Kit de ferramentas",
+   "preco": 2,
+   "uso": "+2 em Trabalho Manual, Tecnologia ou Obra Pesada quando a ferramenta ajuda"
+  },
+  {
+   "nome": "Caderno de detetive",
+   "preco": 2,
+   "uso": "Uma vez por investigação, role Analisar com vantagem"
+  },
+  {
+   "nome": "Gravador",
+   "preco": 3,
+   "uso": "Grava uma conversa de até cinco minutos. Pode ser tocada no julgamento"
+  },
+  {
+   "nome": "Fantasia",
+   "preco": 3,
+   "uso": "+3 em Atuação para se passar por outra pessoa, de longe"
+  }
+ ],
+ "precos": [
+  {
+   "procurar": "Incompleto. Falta uma parte da informação",
+   "conversar": "Troca. A pessoa quer algo em retorno, agora",
+   "corpo": "Barulho. Alguém ouviu e vem ver"
+  },
+  {
+   "procurar": "Demora. Custa mais uma ação, ou alguém chega antes de você sair",
+   "conversar": "Dívida. Você fica devendo um favor",
+   "corpo": "Cansaço. Você fica Exausto"
+  },
+  {
+   "procurar": "Vestígio. Você deixou uma marca sua no lugar",
+   "conversar": "Ouvinte. Outra pessoa escutou parte da conversa",
+   "corpo": "Machucado. Você perde 1d4 de Vida"
+  },
+  {
+   "procurar": "Frágil. A pista se estraga. Só você a viu inteira",
+   "conversar": "Escapou. Você revela algo verdadeiro sobre si",
+   "corpo": "Perda. Algo seu cai ou quebra"
+  },
+  {
+   "procurar": "Testemunha. Alguém viu você mexendo ali",
+   "conversar": "Mal-entendido. A pessoa entende outra coisa e conta a alguém",
+   "corpo": "Lugar ruim. Você fica preso, exposto ou longe da turma"
+  },
+  {
+   "procurar": "Peso. Você ganha 1 de Desespero",
+   "conversar": "Peso. Você ganha 1 de Desespero",
+   "corpo": "Peso. Você ganha 1 de Desespero"
+  }
+ ],
+ "eventos": [
+  {
+   "nome": "Show de talentos",
+   "texto": "Monokuma exige uma apresentação de cada um, em duplas sorteadas",
+   "desafio": "Impressionar o júri de Monokubs. Risco: limpar o ginásio a noite toda (Exaustos)",
+   "premio": "2 Monocoins para cada"
+  },
+  {
+   "nome": "Sem água quente",
+   "texto": "Alguém usou toda a água. Ninguém admite",
+   "desafio": "Consertar a caldeira. Risco: ela solta vapor, 1d6 de dano em quem estiver perto",
+   "premio": "Quem dormir hoje alivia 1 a mais"
+  },
+  {
+   "nome": "Aniversário escondido",
+   "texto": "Um Monokub conta que hoje é aniversário de alguém do grupo",
+   "desafio": "Montar uma festa em uma hora. Risco: a pessoa descobre antes e se tranca",
+   "premio": "Um laço de cada um com a pessoa pode subir 1"
+  },
+  {
+   "nome": "Apagão",
+   "texto": "Dez minutos sem luz. Quando volta, algo mudou de lugar",
+   "desafio": "Achar todo mundo no escuro. Risco: alguém acorda trancado",
+   "premio": "Descobrem quem não estava onde disse"
+  },
+  {
+   "nome": "Caça aos Monokumas",
+   "texto": "Há dez bonecos escondidos. Quem achar mais ganha",
+   "desafio": "Cada um busca num lugar. Risco: abrem algo que estava fechado",
+   "premio": "1 Monocoin por boneco"
+  },
+  {
+   "nome": "O filme",
+   "texto": "Um filme sobre a turma, que termina antes do fim",
+   "desafio": "Entender de quando é a gravação. Risco: cada um ganha 1 de Desespero",
+   "premio": "Uma pista sobre a escola"
+  },
+  {
+   "nome": "Intoxicação",
+   "texto": "O jantar faz mal a metade da turma",
+   "desafio": "Cuidar de todos e achar a causa. Risco: duas pessoas ficam Exaustas",
+   "premio": "Descobrem um frasco que não devia estar na cozinha"
+  },
+  {
+   "nome": "Porta nova",
+   "texto": "Uma porta que ontem não existia",
+   "desafio": "Abrir sem quebrar as regras. Risco: ela tranca alguém lá dentro por uma noite",
+   "premio": "Um local novo no mapa"
+  },
+  {
+   "nome": "Jogo da verdade",
+   "texto": "Monokuma obriga todos a uma rodada de perguntas",
+   "desafio": "Rodada de [Perguntas](23-perguntas.md). Quem se recusar perde 1 Monocoin",
+   "premio": "1 de Esperança para quem responder a verdade"
+  },
+  {
+   "nome": "Inspeção",
+   "texto": "Os Monokubs revistam os quartos e expõem um objeto de cada um",
+   "desafio": "Distrair os filhotes antes que cheguem ao seu quarto. Risco: uma rachadura de segredo aparece",
+   "premio": "Um Monokub fica devendo um favor"
+  },
+  {
+   "nome": "A chuva",
+   "texto": "Chove dentro do ginásio. Só lá",
+   "desafio": "Salvar o equipamento. Risco: perdem um item ou projeto",
+   "premio": "Acham algo que a água soltou"
+  },
+  {
+   "nome": "Troca de corpos",
+   "texto": "Todos precisam passar o dia fingindo ser outra pessoa da turma",
+   "desafio": "Não sair do papel. Risco: pagar 1 Monocoin",
+   "premio": "Cada um aprende um hábito real de quem imitou"
+  },
+  {
+   "nome": "Faltou um prato",
+   "texto": "Há um lugar a menos na mesa. O nome de alguém sumiu da lista",
+   "desafio": "Convencer Monokuma de que a pessoa existe. Risco: ela fica sem quarto por uma noite",
+   "premio": "A pessoa ganha 1 de Esperança"
+  },
+  {
+   "nome": "Labirinto",
+   "texto": "Os corredores mudaram de noite. Ninguém acha o refeitório",
+   "desafio": "Encontrar o caminho. Risco: a turma se divide em dois grupos até a noite",
+   "premio": "Um atalho entre dois locais"
+  },
+  {
+   "nome": "Leilão",
+   "texto": "Monokuma leiloa coisas pessoais da turma",
+   "desafio": "Juntar Monocoins para comprar algo importante. Risco: outra pessoa compra",
+   "premio": "O objeto, e saber quem o queria"
+  },
+  {
+   "nome": "Carta para fora",
+   "texto": "Cada um pode escrever uma carta. Só uma será enviada",
+   "desafio": "A turma escolhe qual, em assembleia. Risco: se não houver acordo, Monokuma lê todas",
+   "premio": "A carta é enviada, e alguém responde no próximo capítulo"
+  },
+  {
+   "nome": "Animal perdido",
+   "texto": "Um gato apareceu na escola. Por onde ele entrou?",
+   "desafio": "Segui-lo sem assustar. Risco: 1d4 de dano e ele some",
+   "premio": "A prova de que existe uma saída pequena demais"
+  },
+  {
+   "nome": "Prova surpresa",
+   "texto": "Uma prova escrita sobre a vida dos colegas",
+   "desafio": "Responder sobre os outros. Risco: a nota de cada um vai para o mural",
+   "premio": "Quem tirar a maior nota lê uma resposta do dossiê de alguém, escolhida pelo dono"
+  },
+  {
+   "nome": "O elevador",
+   "texto": "Ele desce um andar a mais do que existe, com três pessoas dentro",
+   "desafio": "Voltar antes que a luz acabe. Risco: um deles fica Assustado até a noite",
+   "premio": "Veem por dez segundos algo que não deviam"
+  },
+  {
+   "nome": "Dia de folga",
+   "texto": "Monokuma some. Não há anúncio, nem câmera ligada",
+   "desafio": "Não há risco. É isso que assusta",
+   "premio": "Uma cena livre a mais para cada um"
+  }
+ ],
+ "surpresas": [
+  "Alguém bate na sua porta e não quer dizer por quê. Laço: mude um laço em 1.",
+  "Você sonha com a última hora antes de chegar aqui. História: uma memória nova, verdadeira e incompleta.",
+  "Um Monokub pede ajuda com algo que o Monokuma não pode saber. Escola: ele fica devendo um favor a você.",
+  "Falta luz. Você fica preso com alguém num lugar apertado. Laço: cada um conta algo que teme.",
+  "Você acha uma carta escrita com a sua letra. História: uma pergunta para a campanha.",
+  "Alguém chora no banheiro. Cuidado: apoie: alivia o Desespero dela.",
+  "Há luz embaixo de uma porta que deveria estar trancada. Escola: investigação, DT 16: um detalhe sobre o Grande Mistério.",
+  "Alguém mexe na cozinha. Vocês acabam comendo juntos. Laço: os dois aliviam 1 de Desespero.",
+  "Seu talento resolve um problema pequeno de madrugada. Projeto: uma etapa pronta.",
+  "O alto-falante liga sozinho e toca uma voz que você conhece. Motivo: 1 de Desespero e uma informação verdadeira.",
+  "Alguém entrou no seu quarto. Nada foi levado. Algo foi deixado. Segredo: um objeto que pertence a outra pessoa.",
+  "Nada acontece. Você vê o sol nascer pela janela pintada. Respiro: ganhe 1 de Esperança."
  ],
  "aleatorias": [
   {
@@ -197,7 +507,7 @@
    "entrega": "Alguém mudou a rotina"
   },
   {
-   "ficou": "Um registro: porta, lista, máquina, câmera",
+   "ficou": "Um registro: porta, recibo, máquina, câmera",
    "entrega": "Contradiz um álibi"
   },
   {
@@ -245,18 +555,106 @@
   "Monokuma põe um lugar a mais na mesa.",
   "Monokuma aposta com alguém sobre outra pessoa."
  ],
- "conversa": [
-  "O que você faria no primeiro dia fora daqui?",
-  "De quem daqui você sentiria mais falta?",
-  "Qual foi a última mentira que contou para me proteger?",
-  "O que as pessoas sempre entendem errado sobre você?",
-  "Quando percebeu que era bom no que faz? Isso fez você feliz?",
-  "Se eu precisasse de um álibi falso, você daria?",
-  "O que você guardou no bolso quando acordou aqui?",
-  "Que pedido de desculpa você nunca recebeu?",
+ "perguntas": [
+  "Quem ensinou a você o seu talento, e o que essa pessoa cobrou?",
+  "Qual foi o dia em que você quase desistiu de tudo?",
+  "Quem você deixou para trás para virar um Ultimate?",
+  "De que lugar você sente o cheiro quando fecha os olhos?",
+  "Qual foi a primeira coisa que você roubou?",
+  "Quem foi ao seu último aniversário? E quem faltou?",
+  "Que promessa você quebrou e a pessoa nunca soube?",
+  "Alguém já se machucou por causa do seu talento?",
+  "Que objeto da sua casa você salvaria de um incêndio?",
+  "Qual foi a última coisa que você disse a alguém que nunca mais viu?",
+  "De quem é o número que você ainda sabe de cor?",
+  "Que elogio doeu mais do que uma ofensa?",
+  "Quem seria culpado se você tivesse dado errado na vida?",
+  "O que fizeram com você que você jurou nunca fazer com ninguém?",
+  "Você já foi culpado por algo que não fez? Quem era o culpado de verdade?",
+  "Quando foi a última vez que alguém cuidou de você sem pedir nada?",
+  "Que versão sua morreu antes de você chegar aqui?",
+  "Qual é a lembrança de que você desconfia?",
+  "Quem contaria a sua história errada de propósito?",
+  "O que você estava fazendo na última hora de que se lembra antes daqui?",
+  "De quem daqui você não abriria a porta de noite?",
+  "Quem você protegeria primeiro, e quem ficaria magoado com essa resposta?",
   "O que eu faço que irrita você e você nunca disse?",
-  "Se só um de nós saísse, o que eu deveria levar?",
-  "Qual é o seu medo mais bobo? E o mais sério?",
-  "Em quem você não confia, e por quê?"
+  "Quem daqui se parece com alguém que você perdeu?",
+  "Se eu morresse amanhã, do que você se arrependeria?",
+  "Quem está fingindo estar bem?",
+  "Em quem você pensou quando ouviu o último motivo?",
+  "Quem daqui seria seu amigo lá fora? E quem só é amigo porque estamos presos?",
+  "Que dupla desta turma preocupa você?",
+  "O que você diria no meu enterro?",
+  "Se a turma precisasse de um líder agora, em quem você **não** votaria?",
+  "Quem você acha que sabe mais do que conta?",
+  "O que você já ouviu falarem de mim pelas minhas costas?",
+  "A quem você deve um pedido de desculpa nesta sala?",
+  "Se eu pedisse um álibi falso, você daria?",
+  "Quem daqui consegue machucar você só com uma frase?",
+  "Em quem você confiaria para guardar uma arma?",
+  "Quem você escolheria para sair, se não pudesse ser você?",
+  "O que eu precisaria fazer para perder a sua confiança de vez?",
+  "Quem daqui você queria conhecer melhor e tem medo de tentar?",
+  "Qual foi a última mentira que você contou aqui dentro?",
+  "O que você guardou no bolso quando acordou aqui?",
+  "Que pergunta você torce para ninguém fazer?",
+  "Se lessem em voz alta a sua última mensagem lá fora, o que aconteceria?",
+  "O seu talento é mesmo seu?",
+  "O que você faz quando tem certeza de que ninguém está olhando?",
+  "O que você jogaria fora antes que revistassem o seu quarto?",
+  "Quem lá fora tem motivo para querer você preso?",
+  "Você já desejou a morte de alguém? Ela aconteceu?",
+  "O que você viu esta semana e não contou à turma?",
+  "Que parte da sua história você sempre pula?",
+  "Se alguém daqui já conhecesse você antes, o que poderia contar?",
+  "Por que você se apresentou daquele jeito no primeiro dia?",
+  "O que Monokuma poderia mostrar que faria você obedecer?",
+  "Que remédio, carta ou foto você esconde?",
+  "Você acredita que merece estar aqui? Por quê?",
+  "Em que momento, desde que chegamos, você pensou em matar?",
+  "Quem você finge que não conhece?",
+  "O que você perderia se todos gostassem de você pelo que é?",
+  "Se pudesse apagar uma noite da memória dos outros, qual seria?",
+  "Que lugar daqui parece que já esteve na sua vida?",
+  "Qual porta você tentou abrir quando ninguém viu?",
+  "Em que canto daqui você se sente seguro?",
+  "O que mudou de lugar desde ontem?",
+  "Que barulho você ouve à noite e os outros dizem que não existe?",
+  "Quem limpa este lugar?",
+  "Qual regra do Monokuma você acha que esconde alguma coisa?",
+  "O que falta nesta escola que toda escola tem?",
+  "Por onde você fugiria, se tivesse de tentar hoje?",
+  "Que objeto daqui parece ter sido colocado para você?",
+  "Há quanto tempo você acha que estamos aqui **de verdade**?",
+  "Para quem Monokuma olha quando ri?",
+  "O que você faria com cinco minutos na sala das câmeras?",
+  "Qual foi a coisa mais gentil que este lugar fez por você?",
+  "O que os Monokubs têm medo de dizer?",
+  "Se a escola tivesse um porão, o que haveria nele?",
+  "Quem, antes de nós, pode ter dormido no seu quarto?",
+  "O que você viu pela janela no primeiro dia?",
+  "Que pista você achou e preferiu ignorar?",
+  "Por que nós, e não outras pessoas?",
+  "O que você faria na primeira hora fora daqui?",
+  "Se só um de nós saísse, o que essa pessoa deveria levar?",
+  "O que faria você parar de querer sair?",
+  "Que promessa você aceitaria fazer para mim agora?",
+  "Quem você quer que conte a sua história?",
+  "Que tipo de pessoa você tem medo de virar aqui?",
+  "Se você fosse o próximo a morrer, o que deixaria pronto?",
+  "Que pessoa lá fora precisa ouvir a verdade de você?",
+  "O que você perdoaria hoje que não perdoava ontem?",
+  "Se matar fosse o único jeito de salvar quem você ama, o que faria?",
+  "Que regra nossa, da turma, você criaria agora?",
+  "O que você quer que eu faça se você perder o controle?",
+  "Você voltaria à sua vida de antes exatamente como era?",
+  "De quem daqui você não conseguiria se despedir?",
+  "O que você faria com o prêmio de quem vence este jogo?",
+  "Se sairmos, vamos continuar nos falando? Seja sincero.",
+  "O que você precisa fazer antes do próximo anúncio?",
+  "Quem você quer ao seu lado no próximo julgamento?",
+  "Qual seria um final feliz para você? Ele inclui alguém daqui?",
+  "Que pergunta você queria que eu tivesse feito?"
  ]
 }

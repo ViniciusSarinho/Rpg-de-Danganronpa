@@ -1,5 +1,5 @@
-import { ATRIBUTOS, CONDICOES, DOSSIE, FRASES, GESTOS, MONOKUBS, PENALIDADE_CONDICAO, PERICIAS, PILARES, TIPOS_DESESPERO, TIPOS_PISTA } from "./config.mjs";
-import { BONUS_PERICIA, LIMITES, limitar } from "./regras.mjs";
+import { ATRIBUTOS, CAIXAS_DA_NOITE, CONDICOES, DOSSIE, ESTADOS_DESEJO, FRASES, GESTOS, HORARIOS, MARCOS, MONOKUBS, MONOKUB_PROPRIO, PENALIDADE_CONDICAO, PERICIAS, PILARES, TIPOS_DESESPERO, TIPOS_PISTA, TIPOS_PRESENTE, TIPOS_SEGREDO } from "./config.mjs";
+import { BONUS_PERICIA, LIMITES, estaFerido, vidaMaxima } from "./regras.mjs";
 
 const f = foundry.data.fields;
 const texto = (initial = "") => new f.StringField({ required: true, blank: true, initial });
@@ -15,21 +15,54 @@ export class Aluno extends foundry.abstract.TypeDataModel {
       frases: mapa(FRASES, () => texto()),
       atributos: mapa(ATRIBUTOS, () => inteiro(0, -5, 10)),
       pericias: mapa(PERICIAS, () => inteiro(0, 0, 2)),
+      // Vida vazia quer dizer cheia: assim ela acompanha a Resiliência enquanto ninguém se machuca.
+      vida: new f.SchemaField({ value: new f.NumberField({ required: true, nullable: true, integer: true, initial: null, min: 0 }) }),
+      corpo: inteiro(0, 0, LIMITES.corpoMaisForte),
       esperanca: trilha(LIMITES.esperancaInicial, LIMITES.esperancaMax),
       desespero: trilha(0, LIMITES.desesperoMax),
       tipoDesespero: escolha(TIPOS_DESESPERO),
       alivio: new f.SchemaField({ usado: inteiro(0, 0, LIMITES.alivioPorCapitulo), formas: new f.ArrayField(texto()) }),
       condicoes: mapa(CONDICOES, () => sim()),
       lacos: new f.ArrayField(new f.SchemaField({
-        alvo: texto(), nivel: inteiro(0, -LIMITES.lacoMax, LIMITES.lacoMax), frase: texto(), passado: texto()
+        alvo: texto(), nivel: inteiro(0, -LIMITES.lacoMax, LIMITES.lacoMax), frase: texto(), passado: texto(),
+        quero: texto(), recusa: texto(), estado: escolha(ESTADOS_DESEJO, "aberto")
       })),
       dossie: mapa(DOSSIE, () => texto()),
-      cenas: inteiro(0, 0, 2), vivo: sim(true), moedas: inteiro(0, 0), avancos: inteiro(0, 0),
+      segredo: new f.SchemaField({ tipo: escolha(TIPOS_SEGREDO, "fechado"), rachadura1: texto(), rachadura2: texto(), rachadura3: texto() }),
+      gosto: new f.SchemaField({ adora: escolha(TIPOS_PRESENTE), detesta: escolha(TIPOS_PRESENTE) }),
+      marcos: mapa(MARCOS, () => sim()),
+      noite: new f.SchemaField({
+        ...Object.fromEntries(Object.keys(HORARIOS).map(h => [h, new f.SchemaField({ onde: texto(), fazendo: texto(), com: texto() })])),
+        caixa: escolha(CAIXAS_DA_NOITE), enviado: sim()
+      }),
+      livres: inteiro(0, 0, 4), complicacoes: inteiro(0, 0, LIMITES.complicacoesPorSessao),
+      cenas: inteiro(0, 0, LIMITES.cenasPorSessao), vivo: sim(true), moedas: inteiro(1, 0), avancos: inteiro(0, 0),
       monokub: new f.SchemaField({
-        qual: escolha(MONOKUBS), pontos: inteiro(LIMITES.pontosMonokubInicio, 0, LIMITES.pontosMonokub), lembrancas: inteiro(0, 0, 3)
+        qual: escolha({ ...MONOKUBS, [MONOKUB_PROPRIO]: 1 }), pontos: inteiro(LIMITES.pontosMonokubInicio, 0, LIMITES.pontosMonokub), lembrancas: inteiro(0, 0, 3),
+        pessoa: texto(), usos: new f.ArrayField(texto()),
+        nome: texto(), cor: new f.StringField({ required: true, blank: false, initial: "#6a3fa0" }), mania: texto(), defeito: texto(), travessura: texto(), ajuda: texto(),
+        custo: inteiro(1, 1, 2), heranca: texto(), comando: texto()
       }),
       pronomes: texto(), voz: texto(), diario: texto()
     };
+  }
+
+  /** Na versão 0.2 o atributo Resiliência se chamava Força. */
+  static migrateData(dados) {
+    const a = dados?.atributos;
+    if (a && "forca" in a) { a.resiliencia ??= a.forca; delete a.forca; }
+    return super.migrateData(dados);
+  }
+
+  prepareDerivedData() {
+    const maxima = vidaMaxima(this.atributos.resiliencia, this.corpo);
+    this.vida = { value: Math.min(this.vida.value ?? maxima, maxima), max: maxima };
+    // Ferido não se marca: vem da Vida.
+    this.condicoes.ferido = estaFerido(this.vida.value, maxima);
+    this.movimento = LIMITES.movimentoBase + this.atributos.destreza;
+    this.iniciativa = this.atributoAtual("destreza");
+    this.atencao = LIMITES.passivaBase + this.totalPericia("percepcao");
+    this.instinto = LIMITES.passivaBase + this.totalPericia("lerPessoas");
   }
 
   /** Atributo já com a penalidade da condição que pesa nele. */
@@ -64,7 +97,7 @@ export class Prova extends foundry.abstract.TypeDataModel {
 }
 
 export class Objeto extends foundry.abstract.TypeDataModel {
-  static defineSchema() { return { descricao: texto(), uso: texto() }; }
+  static defineSchema() { return { descricao: texto(), uso: texto(), tipo: escolha(TIPOS_PRESENTE), de: texto() }; }
 }
 
 export class Dom extends foundry.abstract.TypeDataModel {
@@ -82,5 +115,3 @@ export class Plano extends foundry.abstract.TypeDataModel {
     };
   }
 }
-
-export { limitar };

@@ -4,11 +4,11 @@ Sistema para Foundry VTT (v12 e v13): RPG de mesa em d20, gratuito, sobre interp
 
 Projeto de fãs, sem ligação com a Spike Chunsoft. Danganronpa, Monokuma e os Monokubs pertencem aos seus donos. O repositório não traz imagens nem textos dos jogos.
 
-**Situação:** versão 0.2.0, para testes. Ainda não foi jogada numa mesa.
+**Situação:** versão 0.3.0, para testes. Ainda não foi jogada numa mesa.
 
 ## Ler o livro
 
-Comece pelo [Sumário](livro/00-sumario.md). São 31 capítulos curtos, do básico ao avançado.
+Comece pelo [Sumário](livro/00-sumario.md). São 45 capítulos curtos, do básico ao avançado. O livro do narrador fica separado do livro dos jogadores.
 
 ## Instalar pelo Foundry
 
@@ -20,18 +20,25 @@ https://github.com/ViniciusSarinho/Rpg-de-Danganronpa/releases/latest/download/s
 
 Depois crie um mundo com o sistema **Danganronpa RPG** e aceite criar o livro, os dons e as tabelas. Shift+J abre o Painel do Jogo da Matança.
 
+**Quem usou a versão 0.2:** o mundo continua funcionando. O atributo Força vira Resiliência sozinho, e todos começam com a Vida cheia. Para ler as regras novas, apague o diário e as tabelas do mundo e importe de novo pela aba Narrador do Painel.
+
 **Quem usou a versão 0.1:** o sistema mudou de nome por dentro, de `ultimo-sinal` para `danganronpa-rpg`. Mundos criados na 0.1 não passam para esta versão. Crie um mundo novo e desinstale o Último Sinal.
 
 ## O que testar
 
 1. Criar um aluno, sortear as frases, marcar perícias e responder ao dossiê.
-2. Rolar, invocar uma frase, insistir depois de uma falha e inspirar um colega.
-3. Ganhar e aliviar Desespero. Chegar a 10 e ver o Colapso.
-4. Fazer um Plano, rolar os pilares e criar as pistas do caso.
-5. Gerar um ambiente, pôr uma pista nele e entregar a alguém, incompleta e depois completa.
-6. Com duas pessoas conectadas: iniciativa, levantar a mão, cortar com prova, duelo e votação.
-7. Entrar como jogador: o Segredo dos outros, o tipo das pistas e o Arquivo não publicado não podem aparecer.
-8. Desmarcar **Vivo** e jogar como Monokub.
+2. Rolar, invocar uma frase, tentar de outro jeito depois de uma falha, sortear o preço de um parcial e inspirar um colega.
+3. Rolar **coberto** com duas pessoas conectadas: só o narrador pode ver a perícia e o resultado.
+4. Perder Vida, ficar Ferido, chegar a 0, acordar e receber primeiros socorros.
+5. Comprar na loja, usar a Máquina MonoMono e dar um presente.
+6. Enviar o Cartão da Noite e ler todos na aba Narrador.
+7. Fazer uma disputa em segredo: ler alguém, interrogar e insistir num pedido.
+8. Ganhar e aliviar Desespero. Chegar a 10 e ver o Colapso.
+9. Fazer um Plano, rolar os pilares e criar as pistas do caso.
+10. Gerar um ambiente, pôr uma pista nele e entregar a alguém, incompleta e depois completa.
+11. Com duas pessoas conectadas: iniciativa, levantar a mão, cortar com prova, duelo e votação.
+12. Entrar como jogador: o Segredo dos outros, o tipo das pistas, a fase escondida e o Arquivo não publicado não podem aparecer.
+13. Desmarcar **Vivo**, criar um Monokub próprio e chamar o Exisal.
 
 Achou um erro? Abra uma *issue* com a versão do Foundry, o que você fez e o texto vermelho do console (F12).
 
@@ -39,7 +46,7 @@ Achou um erro? Abra uma *issue* com a versão do Foundry, o que você fez e o te
 
 | Quero mudar | Arquivo |
 | --- | --- |
-| Livro, dons, presentes, motivos e pista aleatória | `livro/*.md`, depois `node ferramentas/montar.mjs` |
+| Livro, dons, presentes, loja, eventos, perguntas, preços e motivos | `livro/*.md`, depois `node ferramentas/montar.mjs` |
 | Frases e ambientes sorteados | `scripts/conteudo.mjs` |
 | Números (graus, limites, ações) | `scripts/regras.mjs`, depois `node testes/simular.mjs` para ver as chances |
 | Atributos, perícias, condições, fases e Monokubs | `scripts/config.mjs` |
@@ -52,6 +59,6 @@ O livro já importado não muda sozinho: apague o diário do mundo e importe de 
 ## Publicar uma versão
 
 1. Mude `version` no `system.json` e envie.
-2. Crie e envie a etiqueta: `git tag v0.2.1` e `git push origin v0.2.1`.
+2. Crie e envie a etiqueta: `git tag v0.3.1` e `git push origin v0.3.1`.
 
 O GitHub confere, monta o zip e publica. Quem já instalou recebe o aviso de atualização no Foundry.

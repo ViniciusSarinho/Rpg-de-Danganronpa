@@ -1,7 +1,7 @@
 import { CAMINHO, ID, compat } from "./config.mjs";
 import * as dados from "./dados.mjs";
 import { registrarFichas } from "./fichas.mjs";
-import { abrirPainel, cortarCom, mesa } from "./painel.mjs";
+import { abrirPainel, atualizarPainel, cortarCom, mesa } from "./painel.mjs";
 import { ligarCartao, ligarOferta, rolar } from "./rolagem.mjs";
 import { carregarConteudo, importarConteudo } from "./conteudo.mjs";
 
@@ -9,7 +9,7 @@ Hooks.once("init", () => {
   game.danganronpa = { mesa, abrirPainel, cortarCom, rolar, importarConteudo };
   Object.assign(CONFIG.Actor.dataModels, { aluno: dados.Aluno, local: dados.Local });
   Object.assign(CONFIG.Item.dataModels, { prova: dados.Prova, objeto: dados.Objeto, dom: dados.Dom, plano: dados.Plano });
-  CONFIG.Actor.trackableAttributes = { aluno: { bar: ["esperanca", "desespero"], value: [] }, local: { bar: [], value: [] } };
+  CONFIG.Actor.trackableAttributes = { aluno: { bar: ["vida", "esperanca", "desespero"], value: [] }, local: { bar: [], value: [] } };
   mesa.registrar();
   game.settings.register(ID, "importado", { scope: "world", config: false, type: Boolean, default: false });
   registrarFichas();
@@ -37,6 +37,23 @@ Hooks.on("preCreateActor", (ator, d) => {
   if (ator.type === "aluno") Object.assign(muda, { "prototypeToken.actorLink": true, "prototypeToken.disposition": 0 });
   ator.updateSource(muda);
 });
+/**
+ * A Vida cuida de si: cheia, volta a acompanhar a Resiliência. Em 0, a pessoa desmaia
+ * e, ao acordar, fica com 1 de Vida e Exausta.
+ */
+Hooks.on("preUpdateActor", (ator, muda) => {
+  if (ator.type !== "aluno") return;
+  const ler = c => foundry.utils.getProperty(muda, `system.${c}`), por = (c, v) => foundry.utils.setProperty(muda, `system.${c}`, v);
+  const s = ator.system, vida = ler("vida.value");
+  if (Number.isFinite(vida)) {
+    if (vida <= 0) por("condicoes.inconsciente", true);
+    else if (vida >= s.vida.max) por("vida.value", null);
+  } else if (vida === undefined && s.condicoes.inconsciente && ler("condicoes.inconsciente") === false) {
+    por("condicoes.exausto", true);
+    if (s.vida.value === 0) por("vida.value", 1);
+  }
+});
+Hooks.on("updateActor", ator => { if (ator.type === "aluno") atualizarPainel(); });
 Hooks.on("preCreateItem", (item, d) => {
   const img = { prova: "icons/svg/eye.svg", objeto: "icons/svg/item-bag.svg", dom: "icons/svg/book.svg", plano: "icons/svg/padlock.svg" }[item.type];
   if (!d.img && img) item.updateSource({ img });

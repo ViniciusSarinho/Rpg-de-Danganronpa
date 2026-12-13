@@ -65,16 +65,29 @@
 .danganronpa-rpg .window-content .esperanca .us-ponto.cheio { background: var(--us-esperanca); }
 .danganronpa-rpg .window-content .desespero .us-ponto { border-color: var(--us-rosa); }
 .danganronpa-rpg .window-content .desespero .us-ponto.cheio { background: var(--us-rosa); }
+.us-trilha > .us-barra-vida {
+  position: relative; display: block; width: 150px; height: 20px; border: 2px solid var(--us-quadro); border-radius: 3px; background: var(--us-folha); overflow: hidden; flex: none;
+}
+.us-barra-vida i { position: absolute; inset: 0 auto 0 0; background: #9fd8b4; }
+.us-barra-vida.ferido i { background: #ffb3cf; }
+.us-barra-vida b { position: relative; display: block; text-align: center; font-size: 13px; line-height: 16px; color: var(--us-tinta); font-variant-numeric: tabular-nums; }
+.us-trilha > small { font-weight: 600; color: var(--us-suave); white-space: nowrap; }
+.us-contas .us-trilha > span { min-width: 140px; }
 .us-condicoes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .danganronpa-rpg .window-content button.us-etiqueta { border-color: var(--us-linha); color: var(--us-suave); min-height: 24px; padding: 2px 9px; }
 .danganronpa-rpg .window-content button.us-etiqueta.ligada { background: var(--us-rosa); border-color: var(--us-rosa); color: #fff; }
+.us-ficha span.us-etiqueta { border: 1px dashed var(--us-linha); border-radius: 3px; color: var(--us-suave); padding: 2px 9px; font-size: 13px; line-height: 1.3; }
+.us-ficha span.us-etiqueta.ligada { background: var(--us-rosa); border: 1px solid var(--us-rosa); color: #fff; }
 .us-vivo { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .us-vivo input { flex: none; margin: 0; }
+/* Na v13 o botão de opção não tem tamanho próprio e o desenho cai sobre o texto. */
+.us-vivo input[type="radio"] { width: 20px; height: 20px; }
+.us-vivo input[type="radio"]::before { top: 0; left: 0; }
 .us-condicoes .us-vivo { margin-left: auto; }
 
 .us-atributos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .us-atributo { display: flex; flex-direction: column; gap: 5px; text-align: center; min-width: 0; }
-.danganronpa-rpg .window-content .us-atributo button.us-grande { background: var(--us-quadro); color: #fff; font-weight: 700; font-size: 14px; white-space: nowrap; padding: 7px 4px; }
+.danganronpa-rpg .window-content .us-atributo button.us-grande { background: var(--us-quadro); color: #fff; font-weight: 700; font-size: 14px; white-space: nowrap; padding: 7px 2px; }
 .danganronpa-rpg .window-content .us-atributo button.us-grande:hover { background: var(--us-rosa); border-color: var(--us-rosa); }
 .danganronpa-rpg .window-content .us-atributo input { text-align: center; font-size: 20px; font-weight: 700; }
 .us-atributo small { color: var(--us-rosa); font-weight: 600; min-height: 1.3em; line-height: 1.3; }
@@ -113,6 +126,12 @@
 .us-lista li.atual { background: var(--us-rosa-claro); padding-inline: 8px; }
 .us-laco { display: grid; grid-template-columns: 150px 140px 1fr auto; gap: 6px 8px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--us-linha); }
 .us-laco .us-passado { grid-column: 1 / -1; }
+.us-desejo { grid-column: 1 / -1; display: grid; grid-template-columns: 110px 1fr 1fr; gap: 6px 8px; }
+.us-horario { display: grid; grid-template-columns: 150px repeat(3, 1fr); gap: 6px 8px; align-items: center; }
+.us-horario strong { font-size: 13px; }
+.danganronpa-rpg .window-content .us-moedas input { width: 70px; flex: none; }
+.us-falta { opacity: .75; }
+.danganronpa-rpg .window-content input[type="color"] { width: 64px; height: 30px; padding: 2px; border: 1px solid var(--us-linha); border-radius: 3px; background: var(--us-folha); }
 .us-diario { min-height: 320px; }
 .us-sentidos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .us-sentidos > :first-child { grid-column: 1 / -1; }
@@ -137,6 +156,14 @@
 .us-fases { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .us-fases strong { width: 92px; font-size: 13px; }
 .danganronpa-rpg .window-content .us-fases button.ativa { background: var(--us-rosa); border-color: var(--us-rosa); color: #fff; font-weight: 700; opacity: 1; }
+.us-tensao { flex-wrap: wrap; gap: 5px; }
+.danganronpa-rpg .window-content .us-tensao button.ativa { background: var(--us-rosa); border-color: var(--us-rosa); color: #fff; font-weight: 700; }
+.us-holofote { white-space: nowrap; }
+.danganronpa-rpg .window-content .us-holofote button { display: inline-block; }
+.us-holofote b { display: inline-block; min-width: 22px; text-align: center; }
+.danganronpa-rpg .window-content table.us-noite { table-layout: fixed; }
+.us-noite td { overflow-wrap: anywhere; }
+.us-precos > span { font-size: 12.5px; color: var(--us-suave); }
 .us-arquivo { background: var(--us-folha); border: 2px solid var(--us-quadro); border-radius: 3px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; }
 .us-arquivo header { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
 .us-arquivo p { overflow-wrap: anywhere; }

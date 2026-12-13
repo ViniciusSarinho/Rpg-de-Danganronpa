@@ -4,7 +4,10 @@
 export const LIMITES = Object.freeze({
   esperancaMax: 5, esperancaInicial: 3,
   desesperoMax: 10, desesperoTenso: 4, desesperoNoLimite: 7, desesperoPosColapso: 5,
-  alivioPorCapitulo: 4, pisoMax: 3, lacoMax: 3, pontosMonokub: 5, pontosMonokubInicio: 2
+  alivioPorCapitulo: 4, pisoMax: 3, lacoMax: 3, pontosMonokub: 5, pontosMonokubInicio: 2,
+  vidaBase: 10, corpoMaisForte: 2, movimentoBase: 6, passivaBase: 10,
+  esperancaPorRolagem: 2, cenasPorSessao: 2, complicacoesPorSessao: 2, cenasLivres: 2,
+  tensaoMax: 6, tensaoInicial: 2, marcosParaAvanco: 3
 });
 export const DIFICULDADES = Object.freeze({ facil: 8, media: 12, dificil: 16, extrema: 20, ultimate: 24 });
 export const BONUS_PERICIA = Object.freeze([0, 2, 4]);
@@ -78,11 +81,36 @@ export const acoesPorJogador = n => (n <= 3 ? 6 : n === 4 ? 5 : n === 5 ? 4 : 3)
 export const PISTA_BASE = Object.freeze({ decisiva: 16, intermediaria: 12, aleatoria: 10, motivo: 12 });
 export const ajusteDaPista = grau => ({ total: 4, sucesso: 2, parcial: 0, falha: -2 })[grau] ?? 0;
 
-/** A disputa de álibi: quem conta vence no empate. */
-export function disputaDeAlibi(conta, investiga) {
-  if (conta >= investiga) return "acredita";
-  return investiga - conta >= 5 ? "encurralado" : "decide";
+/**
+ * Disputa coberta: ler alguém, interrogar e insistir num pedido. Quem se defende vence no empate.
+ * Devolve "defesa", "leve" (1 a 4 de diferença) ou "forte" (5 ou mais).
+ */
+export function disputaCoberta(defende, ataca) {
+  if (defende >= ataca) return "defesa";
+  return ataca - defende >= 5 ? "forte" : "leve";
 }
+
+/** Vida máxima: 10 + o dobro da Resiliência, mais 3 por avanço de corpo. Nunca menos que 1. */
+export const vidaMaxima = (resiliencia, corpo = 0) => Math.max(1, LIMITES.vidaBase + 2 * resiliencia + 3 * corpo);
+export const estaFerido = (vida, maxima) => vida * 2 <= maxima;
+/** Evitar o dano: total não sofre nada, sucesso sofre metade, o resto sofre tudo. */
+export const danoSofrido = (dano, grau = null) => (grau === "total" ? 0 : grau === "sucesso" ? Math.floor(dano / 2) : dano);
+export const CURA_SOCORRO = Object.freeze({ total: 6, sucesso: 4, parcial: 2, falha: 0 });
+
+/** Um avanço por sobreviver e outro para quem cumpriu três marcos ou mais. */
+export const avancosDoCapitulo = marcos => 1 + (marcos >= LIMITES.marcosParaAvanco ? 1 : 0);
+
+/** O que a trilha de Tensão pede que o narrador abra agora. */
+export function conselhoDaTensao(n) {
+  if (n <= 1) return "Conforto demais. Abra um problema: evento, complicação ou duas pessoas que querem o oposto.";
+  if (n <= 3) return "Bom para conversar. Siga o que os jogadores pedirem.";
+  if (n === 4) return "Apertado. Abra uma cena em que alguém pode ceder, confessar ou apoiar.";
+  if (n === 5) return "Quase demais. Dê um respiro curto: cozinha, piada, os Monokubs.";
+  return "O auge. Deixe explodir uma vez e depois volte para 2.";
+}
+
+/** Reação a um presente, pelo tipo que a pessoa adora e detesta. */
+export const reacaoAoPresente = (tipo, { adora, detesta }) => (tipo && tipo === adora ? "amou" : tipo && tipo === detesta ? "detestou" : "gostou");
 
 /** Apura votos {eleitor: alvo}. Empate não condena ninguém. */
 export function apurar(votos) {

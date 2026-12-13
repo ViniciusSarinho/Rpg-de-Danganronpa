@@ -5,7 +5,15 @@
     <p>{{fase.dica}}</p>
     {{#each grupos}}<div class="us-fases"><strong>{{nome}}</strong>{{#each fases}}<button type="button" data-action="fase" data-fase="{{id}}" class="{{#if ativa}}ativa{{/if}}" {{#unless ../../narra}}disabled{{/unless}}>{{nome}}</button>{{/each}}</div>{{/each}}
     <div class="us-trilha verdades"><span>Verdades sobre a escola</span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=verdades acao="verdade" rotulo="Verdades"}}</div></div>
-    {{#if narra}}<div class="us-barra"><button type="button" data-action="novaSessao">Nova sessão</button><button type="button" data-action="proximoCapitulo">Próximo capítulo</button></div>{{/if}}
+    {{#if narra}}
+    <h3>Tensão</h3>
+    <div class="us-linha us-tensao"><button type="button" data-action="tensao" data-muda="-1" title="Cena leve: riso, comida, cuidado">Leve -1</button>{{#each tensao}}<button type="button" data-action="tensao" data-n="{{n}}" class="{{#if ativa}}ativa{{/if}}" aria-label="Tensão {{n}}">{{n}}</button>{{/each}}<button type="button" data-action="tensao" data-muda="1" title="Cena pesada: briga, segredo exposto, ameaça">Pesada +1</button><button type="button" data-action="tensao" data-muda="2" title="Cena enorme: morte, motivo, traição">Enorme +2</button></div>
+    <p class="us-nota">{{conselho}}</p>
+    <h3>Turma</h3>
+    {{#if turma.length}}<table class="us-tabela"><thead><tr><th>Personagem</th><th>Vida</th><th title="10 + Percepção">Atenção</th><th title="10 + Ler Pessoas">Instinto</th><th>Mov.</th><th title="Esperança">Esp.</th><th title="Desespero">Des.</th><th title="Vezes em que foi o centro de uma cena hoje">Holofote</th></tr></thead>
+      <tbody>{{#each turma}}<tr><td><strong>{{nome}}</strong>{{#if condicoes}}<br><small>{{condicoes}}</small>{{/if}}</td><td>{{vida}}</td><td>{{atencao}}</td><td>{{instinto}}</td><td>{{movimento}} m</td><td>{{esperanca}}</td><td>{{desespero}}</td><td class="us-holofote"><button type="button" class="us-mini" data-action="holofote" data-id="{{id}}" data-muda="-1" aria-label="Tirar ponto de {{nome}}">-</button><b>{{holofote}}</b><button type="button" class="us-mini" data-action="holofote" data-id="{{id}}" data-muda="1" aria-label="Dar ponto a {{nome}}">+</button></td></tr>{{/each}}</tbody></table>
+    <p class="us-nota">A próxima cena é de quem tem menos pontos de holofote. Atenção e Instinto são para você usar em silêncio.</p>{{else}}<p class="us-vazio">Nenhum aluno vivo.</p>{{/if}}
+    <div class="us-barra"><button type="button" data-action="novaSessao">Nova sessão</button><button type="button" data-action="proximoCapitulo">Próximo capítulo</button></div>{{/if}}
   {{/if}}
   {{#if investigacao}}
     {{#if mostraArquivo}}
@@ -14,9 +22,9 @@
       <small>{{#if narra}}Nunca minta aqui, mas deixe uma coisa de fora. Campo vazio não aparece para a turma.{{else}}O Arquivo nunca mente, mas sempre deixa uma coisa de fora.{{/if}}</small></section>
     {{else}}<p class="us-vazio">Monokuma ainda não entregou o Arquivo.</p>{{/if}}
     <h3>Ações usadas</h3>
-    <p class="us-nota">Cada pessoa tem {{maximo}} ações. Antes delas, façam a rodada de álibis, que é de graça.</p>
+    <p class="us-nota">Cada pessoa tem {{maximo}} ações, ou {{maximoDobro}} se houver dois corpos. Antes delas, façam a rodada de álibis, que é de graça.</p>
     {{#each acoes}}<div class="us-trilha us-acao"><span>{{nome}} <small>{{usadas}}/{{../maximo}}</small></span><div>{{> "systems/danganronpa-rpg/templates/pontos.hbs" pontos=pontos acao="acao" id=id rotulo=nome}}</div></div>{{else}}<p class="us-vazio">Nenhum aluno vivo com dono entre os jogadores.</p>{{/each}}
-    {{#if narra}}<div class="us-barra"><button type="button" data-action="alibi"><i class="fa-solid fa-user-secret"></i> Disputa de álibi em segredo</button></div>{{/if}}
+    {{#if narra}}<div class="us-barra"><button type="button" data-action="disputa"><i class="fa-solid fa-user-secret"></i> Disputa em segredo</button></div>{{/if}}
   {{/if}}
   {{#if julgamento}}
     {{#if tema}}
@@ -34,7 +42,7 @@
     </section>{{/if}}
     <h3>Ordem de fala {{#if narra}}<button type="button" class="us-mini" data-action="iniciativa"><i class="fa-solid fa-dice-d20"></i> Rolar iniciativa</button>{{/if}}</h3>
     {{#if ordem.length}}<ol class="us-ordem">{{#each ordem}}<li class="{{#if agora}}agora{{/if}} {{#if fora}}fora{{/if}}"><b>{{total}}</b> {{nome}}{{#if fora}} <small>fora do tema</small>{{/if}}{{#if duelou}} <small>já duelou</small>{{/if}}</li>{{/each}}</ol>
-    {{#if rebobina}}<p class="us-nota">No Rebobinar, quem conta o crime é <strong>{{rebobina}}</strong>.</p>{{/if}}{{else}}<p class="us-vazio">A ordem aparece depois da iniciativa: 1d20 + Social.</p>{{/if}}
+    {{#if rebobina}}<p class="us-nota">No Rebobinar, quem conta o crime é <strong>{{rebobina}}</strong>.</p>{{/if}}{{else}}<p class="us-vazio">A ordem aparece depois da iniciativa do julgamento: 1d20 + Social.</p>{{/if}}
     <h3>Temas {{#if narra}}<button type="button" class="us-mini" data-action="novoTema">Novo tema</button>{{/if}}</h3>
     <ul class="us-lista">{{#each temas}}<li class="{{#if atual}}atual{{/if}}"><div><strong>{{nome}}</strong>{{#if conclusao}}<p>A turma acha: {{conclusao}}</p>{{/if}}</div>
       {{#if ../narra}}{{#unless atual}}<button type="button" data-action="debater" data-id="{{id}}">{{#if encerrado}}Reabrir{{else}}Debater{{/if}}</button>{{/unless}}<button type="button" class="us-mini" data-action="apagarTema" data-id="{{id}}" aria-label="Apagar tema"><i class="fa-solid fa-trash"></i></button>{{/if}}</li>{{/each}}</ul>
@@ -50,9 +58,15 @@
       <ul class="us-votos">{{#each resultado}}<li><strong>{{n}}</strong> {{nome}}</li>{{else}}<li>Ninguém votou.</li>{{/each}}</ul>
       <p>{{#if escolhido}}A turma acusa <strong>{{escolhido}}</strong>.{{else}}{{#if empate}}Empate: mais três minutos de debate entre os empatados e um novo voto. Se empatar outra vez, vale como erro.{{else}}Ninguém é acusado.{{/if}}{{/if}}</p>
     {{else}}<p class="us-vazio">Fechada.</p>{{/if}}{{/if}}
-    {{#if narra}}<div class="us-barra">{{#if aberta}}<button type="button" data-action="votacao" data-para="revelada">Encerrar e revelar votos</button>{{else}}<button type="button" data-action="votacao" data-para="aberta">Abrir votação</button>{{/if}}</div>{{/if}}
+    {{#if narra}}<div class="us-barra">{{#if revelada}}<button type="button" data-action="acertou">A turma acertou</button>{{/if}}{{#if aberta}}<button type="button" data-action="votacao" data-para="revelada">Encerrar e revelar votos</button>{{else}}<button type="button" data-action="votacao" data-para="aberta">Abrir votação</button>{{/if}}</div>{{/if}}
   {{/if}}
   {{#if narrador}}
+    <h3>Noite</h3>
+    {{#if noite.faltam}}<p class="us-nota">Falta o cartão de: {{noite.faltam}}.</p>{{/if}}
+    {{#each noite.horarios}}<table class="us-tabela us-noite"><thead><tr><th>{{nome}}</th><th>Onde</th><th>Fazendo</th><th>Com quem</th></tr></thead><tbody>{{#each linhas}}<tr><td>{{nome}}</td><td>{{onde}}</td><td>{{fazendo}}</td><td>{{com}}</td></tr>{{/each}}</tbody></table>{{else}}<p class="us-vazio">Nenhum cartão enviado. Cada jogador preenche na ficha, na aba Capítulo.</p>{{/each}}
+    {{#if noite.caixas.length}}<ul class="us-lista">{{#each noite.caixas}}<li><div><strong>{{nome}}:</strong> {{caixa}}</div></li>{{/each}}</ul>{{/if}}
+    {{#if noite.ordem}}<p><strong>Ordem das cenas:</strong> {{noite.ordem}}.</p>{{/if}}
+    <div class="us-barra"><button type="button" data-action="ordemDaNoite"><i class="fa-solid fa-shuffle"></i> Sortear a ordem das cenas</button><button type="button" data-action="disputa"><i class="fa-solid fa-user-secret"></i> Disputa em segredo</button><button type="button" data-action="reabrirCartoes">Reabrir os cartões</button></div>
     <h3>Sorteios (só você vê)</h3>
     <div class="us-barra">{{#each sorteios}}<button type="button" data-action="sortear" data-tipo="{{id}}"><i class="fa-solid fa-shuffle"></i> {{nome}}</button>{{/each}}</div>
     <h3>Preparar</h3>

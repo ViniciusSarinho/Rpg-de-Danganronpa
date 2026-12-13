@@ -1,6 +1,9 @@
-import { AJUDAS, ATRIBUTOS, CAMINHO, CONDICOES, DOSSIE, FRASES, GESTOS, ID, MONOKUBS, NIVEIS_PERICIA, PERICIAS, PILARES, PROTEGE, TIPOS_DESESPERO, TIPOS_PISTA, TRAVESSURAS, compat } from "./config.mjs";
-import { conteudo, criarPistasDoCaso, dificuldadesDoPlano, sortearPersonagem } from "./conteudo.mjs";
-import { abrirAlivio, avisar, ganharDesespero, mudarEsperanca, oferecerComplicacao, perguntar, rolar, sinal } from "./rolagem.mjs";
+import {
+  AJUDAS, ATRIBUTOS, CAIXAS_DA_NOITE, CAMINHO, COMANDOS, CONDICOES, DESOBEDECER, DOSSIE, ESTADOS_DESEJO, FRASES, GESTOS, HORARIOS, ID, LEMBRANCAS, MARCOS, MONOKUBS, MONOKUB_PROPRIO,
+  NIVEIS_PERICIA, PERICIAS, PILARES, PROTEGE, RACHADURAS, TIPOS_DESESPERO, TIPOS_PISTA, TIPOS_PRESENTE, TIPOS_SEGREDO, TRAVESSURAS, compat
+} from "./config.mjs";
+import { conteudo, criarPistasDoCaso, dadosDoPresente, dificuldadesDoPlano, sortearPersonagem } from "./conteudo.mjs";
+import { abrirAlivio, avisar, ganharDesespero, mudarEsperanca, oferecerComplicacao, perderVida, perguntar, podeDeGraca, recuperarVida, rolar, sinal } from "./rolagem.mjs";
 import { LIMITES, faixaDeDesespero, limitar, pisoDoCapitulo } from "./regras.mjs";
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -47,6 +50,8 @@ const Base = classe => class extends HandlebarsApplicationMixin(classe) {
   _onRender(context, options) {
     super._onRender(context, options);
     if (!this.isEditable) this.element.querySelectorAll("input, textarea, select").forEach(e => { e.disabled = true; });
+    // O Cartão da Noite não muda depois de enviado.
+    if (context.travado) this.element.querySelectorAll("[name^='system.noite.']").forEach(e => { e.disabled = true; });
     if (this.document.documentName !== "Actor" || compat.v13) return;
     // A v12 ainda não tem arrastar e soltar nas fichas V2.
     for (const li of this.element.querySelectorAll(".draggable[data-item-id]")) {
@@ -80,6 +85,16 @@ const acoesDeItem = {
   }
 };
 
+/** O filhote da ficha: um dos cinco prontos ou o que a pessoa criou. */
+function filhote(m) {
+  if (m.qual !== MONOKUB_PROPRIO) return MONOKUBS[m.qual] ?? null;
+  return {
+    nome: m.nome || "Seu filhote", cor: m.cor, jeito: m.mania || "Escreva a mania", defeito: m.defeito || "escreva o defeito",
+    travessura: { nome: "Travessura única", texto: m.travessura || "Escreva abaixo" }, ajuda: { nome: "Ajuda única", texto: m.ajuda || "Escreva abaixo", custo: m.custo },
+    comando: { nome: "Único", texto: m.comando || "Escreva abaixo" }
+  };
+}
+
 export class FichaAluno extends Base(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["us-aluno"], position: { width: 780, height: 800 },
@@ -92,13 +107,48 @@ export class FichaAluno extends Base(ActorSheetV2) {
         const c = `system.condicoes.${alvo.dataset.condicao}`;
         return this.document.update({ [c]: !foundry.utils.getProperty(this.document, c) });
       },
+      perderVida() { return this.isEditable && perderVida(this.document); },
+      recuperarVida() { return this.isEditable && recuperarVida(this.document); },
+      marco(_e, alvo) {
+        if (!this.isEditable) return;
+        const c = `system.marcos.${alvo.dataset.id}`;
+        return this.document.update({ [c]: !foundry.utils.getProperty(this.document, c) });
+      },
+      /** Depois de enviado, só o narrador reabre. */
+      async enviarNoite() {
+        if (!this.isEditable) return;
+        const n = this.document.system.noite;
+        if (n.enviado) return game.user.isGM ? this.document.update({ "system.noite.enviado": false }) : undefined;
+        if (!n.caixa || Object.keys(HORARIOS).some(h => !n[h].onde)) return ui.notifications.warn("Diga onde você está nos três horários e marque uma caixa. Pode ser “quarto, dormindo”.");
+        await this.document.update({ "system.noite.enviado": true });
+        ui.notifications.info("Cartão da Noite enviado. Só o narrador lê.");
+      },
+      async comprar() {
+        if (!this.isEditable) return;
+        const a = this.document, moedas = a.system.moedas;
+        const r = await perguntar("Loja da escola", "dialogo-loja", { moedas, itens: conteudo.loja.map((l, i) => ({ i, ...l, caro: l.preco > moedas })) }, "Comprar", "fa-solid fa-coins");
+        const item = r?.item === undefined ? null : conteudo.loja[Number(r.item)];
+        if (!item) return;
+        if (item.preco > a.system.moedas) return ui.notifications.warn("Faltam Monocoins.");
+        await a.update({ "system.moedas": a.system.moedas - item.preco });
+        await a.createEmbeddedDocuments("Item", [{ name: item.nome, type: "objeto", system: { uso: item.uso, descricao: "Comprado na loja. Existe um recibo." } }]);
+        return game.danganronpa.mesa.pedir("recibo", { ator: a.id, item: item.nome });
+      },
+      async darItem(_e, alvo) {
+        const item = itemDe(this, alvo), a = this.document;
+        if (!this.isEditable || !item) return;
+        const pessoas = game.actors.filter(x => x.type === "aluno" && x.system.vivo && x !== a).map(x => ({ id: x.id, nome: x.name }));
+        if (!pessoas.length) return ui.notifications.warn("Não há para quem dar.");
+        const r = await perguntar(`Dar ${item.name}`, "dialogo-vitima", { pessoas, rotulo: "Para quem?" }, "Dar", "fa-solid fa-gift");
+        if (r?.pessoa) return game.danganronpa.mesa.pedir("dar", { ator: a.id, item: item.id, alvo: r.pessoa });
+      },
       desespero() { return this.isEditable && ganharDesespero(this.document); },
       aliviar() { return this.isEditable && abrirAlivio(this.document); },
       /** Cenas entre personagens rendem no máximo 2 de Esperança por sessão. */
       async cena() {
         if (!this.isEditable) return;
         const s = this.document.system;
-        if (s.cenas >= 2) return ui.notifications.warn("Esta pessoa já ganhou 2 de Esperança com cenas nesta sessão.");
+        if (s.cenas >= LIMITES.cenasPorSessao) return ui.notifications.warn("Esta pessoa já ganhou 2 de Esperança com cenas nesta sessão.");
         const r = await perguntar("Como terminou a cena?", "dialogo-cena", {}, "Ganhar 1 de Esperança", "fa-solid fa-sun");
         if (!r?.resultado) return;
         await this.document.update({ "system.cenas": s.cenas + 1 });
@@ -107,7 +157,7 @@ export class FichaAluno extends Base(ActorSheetV2) {
       },
       novoLaco() {
         const lacos = this.document.system.toObject().lacos;
-        return this.document.update({ "system.lacos": [...lacos, { alvo: "", nivel: 0, frase: "", passado: "" }] });
+        return this.document.update({ "system.lacos": [...lacos, {}] });
       },
       apagarLaco(_e, alvo) {
         const lacos = this.document.system.toObject().lacos;
@@ -129,10 +179,10 @@ export class FichaAluno extends Base(ActorSheetV2) {
       async monomono() {
         if (!this.isEditable) return;
         if (this.document.system.moedas < 1) return ui.notifications.warn("Sem Monocoins. Procure os Monokumas escondidos.");
-        const roll = await new Roll("1d20").evaluate(), nome = conteudo.presentes[roll.total - 1];
+        const roll = await new Roll("1d20").evaluate(), presente = conteudo.presentes[roll.total - 1];
         await this.document.update({ "system.moedas": this.document.system.moedas - 1 });
-        await this.document.createEmbeddedDocuments("Item", [{ name: nome, type: "objeto", system: { uso: "Presente da Máquina MonoMono" } }]);
-        await avisar("Máquina MonoMono", `${this.document.name} tirou ${roll.total}: ${nome}.`, { ator: this.document });
+        await this.document.createEmbeddedDocuments("Item", [dadosDoPresente(presente)]);
+        await avisar("Máquina MonoMono", `${this.document.name} tirou ${roll.total}: ${presente.nome} (${presente.tipo}).`, { ator: this.document });
       },
       async cortar(_e, alvo) {
         const prova = itemDe(this, alvo);
@@ -141,29 +191,43 @@ export class FichaAluno extends Base(ActorSheetV2) {
       /** Atrapalhar rende 1 ponto; ajudar custa. */
       async monokub(_e, alvo) {
         if (!this.isEditable) return;
-        const { tipo, id } = alvo.dataset, a = this.document, m = a.system.monokub, proprio = MONOKUBS[m.qual];
-        const acao = id === "exisal" ? { nome: "Exisal", texto: "Chama um robô gigante. Ele move, bloqueia ou abre algo impossível. Uma vez por campanha.", custo: LIMITES.pontosMonokub }
+        const { tipo, id } = alvo.dataset, a = this.document, m = a.system.monokub, proprio = filhote(m);
+        if (id === "exisal") {
+          if (game.danganronpa.mesa.estado.exisal) return ui.notifications.warn("Um Exisal já apareceu neste capítulo.");
+          if (m.pontos < LIMITES.pontosMonokub) return ui.notifications.warn(`O Exisal custa ${LIMITES.pontosMonokub} pontos.`);
+          return game.danganronpa.mesa.pedir("exisal", { ator: a.id });
+        }
+        if (id === "desobedecer") {
+          const sim = await DialogV2.confirm({ window: { title: "Desobedecer" }, content: `<p>${DESOBEDECER}</p><p>É a segunda despedida do seu personagem. Continuar?</p>`, rejectClose: false });
+          return sim ? avisar(`${proprio?.nome ?? a.name} desobedece`, DESOBEDECER, { ator: a }) : undefined;
+        }
+        const umaPorCapitulo = ["lembranca", "heranca"].includes(id);
+        if (umaPorCapitulo && m.usos.includes(id)) return ui.notifications.warn("Só uma vez por capítulo.");
+        const deGraca = id === "cochicho" && podeDeGraca(m, id);
+        const acao = id === "heranca" ? { nome: "Herança", texto: `${m.heranca}.`, custo: 1 }
           : id === "proprio" ? proprio?.[tipo] : (tipo === "ajuda" ? AJUDAS : TRAVESSURAS)[id];
         if (!acao) return;
-        if (tipo === "ajuda" && m.pontos < acao.custo) return ui.notifications.warn(`Faltam pontos: ${acao.nome} custa ${acao.custo}. Atrapalhe alguém antes.`);
-        const muda = { "system.monokub.pontos": limitar(m.pontos + (tipo === "ajuda" ? -acao.custo : 1), 0, LIMITES.pontosMonokub) };
+        const custo = deGraca ? 0 : acao.custo;
+        if (tipo === "ajuda" && m.pontos < custo) return ui.notifications.warn(`Faltam pontos: ${acao.nome} custa ${custo}. Atrapalhe alguém antes.`);
+        const muda = { "system.monokub.pontos": limitar(m.pontos + (tipo === "ajuda" ? -custo : 1), 0, LIMITES.pontosMonokub) };
         if (id === "lembranca") muda["system.monokub.lembrancas"] = limitar(m.lembrancas + 1, 0, 3);
+        if (deGraca || umaPorCapitulo) muda["system.monokub.usos"] = [...m.usos, id];
         await a.update(muda);
-        await avisar(`${proprio?.nome ?? a.name}: ${acao.nome}`, `${acao.texto} ${tipo === "ajuda" ? `Gasta ${acao.custo}.` : "Ganha 1 ponto."}`, { ator: a });
+        await avisar(`${proprio?.nome ?? a.name}: ${acao.nome}`, `${acao.texto} ${tipo === "ajuda" ? (custo ? `Gasta ${custo}.` : "De graça, pela Lembrança da Voz.") : "Ganha 1 ponto."}`, { ator: a });
       }
     }
   };
   static PARTS = { ficha: { template: `${CAMINHO}/aluno.hbs`, scrollable: [".us-corpo"] } };
-  tabGroups = { principal: "pericias" };
+  tabGroups = { principal: "resumo" };
 
   async _prepareContext(options) {
     const c = await super._prepareContext(options);
     const { system: s, items } = this.document;
-    const abas = { pericias: "Perícias", pessoa: "Quem é", dossie: "Dossiê", lacos: "Laços", provas: "Balas e itens", diario: "Diário", ...(s.vivo ? {} : { monokub: "Monokub" }) };
-    if (!abas[this.tabGroups.principal]) this.tabGroups.principal = "pericias";
+    const abas = { resumo: "Resumo", pericias: "Perícias", lacos: "Laços", segredo: "Segredo", dossie: "Dossiê", itens: "Itens", capitulo: "Capítulo", diario: "Diário", ...(s.vivo ? {} : { monokub: "Monokub" }) };
+    if (!abas[this.tabGroups.principal]) this.tabGroups.principal = "resumo";
     const aba = this.tabGroups.principal;
     const doTipo = t => items.filter(i => i.type === t).sort((a, b) => a.sort - b.sort);
-    const kub = MONOKUBS[s.monokub.qual], piso = pisoDoCapitulo(game.danganronpa.mesa.estado.capitulo);
+    const m = s.monokub, kub = filhote(m), piso = pisoDoCapitulo(game.danganronpa.mesa.estado.capitulo);
     const lista = (mapa, tipo) => Object.entries(mapa).map(([id, x]) => ({ id, tipo, ...x }));
     return {
       ...c,
@@ -179,16 +243,34 @@ export class FichaAluno extends Base(ActorSheetV2) {
       })),
       frases: Object.entries(FRASES).map(([id, fr]) => ({ id, ...fr, valor: s.frases[id] })),
       dossie: Object.entries(DOSSIE).map(([id, nome]) => ({ id, nome, valor: s.dossie[id] })),
-      condicoes: Object.entries(CONDICOES).map(([id, x]) => ({ id, nome: x.nome, dica: x.atributo ? `-2 em ${ATRIBUTOS[x.atributo].nome}` : "Não age nem percebe", ligada: s.condicoes[id] })),
+      vidaPct: Math.round(100 * s.vida.value / s.vida.max),
+      adora: opcoes(TIPOS_PRESENTE, s.gosto.adora), detesta: opcoes(TIPOS_PRESENTE, s.gosto.detesta),
+      tiposSegredo: opcoes(TIPOS_SEGREDO, s.segredo.tipo), dicaSegredo: TIPOS_SEGREDO[s.segredo.tipo].dica,
+      rachaduras: RACHADURAS.map((r, i) => ({ ...r, campo: `rachadura${i + 1}`, valor: s.segredo[`rachadura${i + 1}`] })),
+      marcos: Object.entries(MARCOS).map(([id, x]) => ({ id, ...x, feito: s.marcos[id] })), feitos: Object.values(s.marcos).filter(Boolean).length,
+      livres: pontos(s.livres, LIMITES.cenasLivres), limiteCenas: LIMITES.cenasPorSessao, limiteComplicacoes: LIMITES.complicacoesPorSessao,
+      horarios: Object.entries(HORARIOS).map(([id, nome]) => ({ id, nome, ...s.noite[id] })),
+      caixas: Object.entries(CAIXAS_DA_NOITE).map(([id, x]) => ({ id, ...x, sel: id === s.noite.caixa })), travado: s.noite.enviado && !game.user.isGM,
+      condicoes: Object.entries(CONDICOES).map(([id, x]) => ({
+        id, nome: x.nome, ligada: s.condicoes[id], fixa: id === "ferido",
+        dica: id === "ferido" ? "-2 em Resiliência. Vem sozinho com metade da Vida ou menos" : x.atributo ? `-2 em ${ATRIBUTOS[x.atributo].nome}` : "Não age nem percebe. Ao acordar, fica Exausto"
+      })),
       esperanca: pontos(s.esperanca.value, LIMITES.esperancaMax), desespero: pontos(s.desespero.value, LIMITES.desesperoMax),
       faixa: faixaDeDesespero(s.desespero.value), tipos: opcoes(TIPOS_DESESPERO, s.tipoDesespero), tipo: TIPOS_DESESPERO[s.tipoDesespero],
       alivio: `${s.alivio.usado} de ${LIMITES.alivioPorCapitulo} de alívio usado neste capítulo. Mínimo: ${piso}.`,
-      lacos: s.lacos.map(l => ({ ...l, niveis: [3, 2, 1, 0, -1, -2, -3].map(n => ({ n, nome: `${sinal(n)} ${NIVEIS_LACO[n]}`, sel: n === l.nivel })) })),
+      lacos: s.lacos.map(l => ({ ...l, estados: opcoes(ESTADOS_DESEJO, l.estado), niveis: [3, 2, 1, 0, -1, -2, -3].map(n => ({ n, nome: `${sinal(n)} ${NIVEIS_LACO[n]}`, sel: n === l.nivel })) })),
       provas: doTipo("prova").map(i => ({ item: i, usada: i.system.estado === "apresentada" })),
-      objetos: doTipo("objeto"), dons: doTipo("dom"), planos: doTipo("plano"),
-      kubs: opcoes(MONOKUBS, s.monokub.qual), kub, pontosKub: pontos(s.monokub.pontos, LIMITES.pontosMonokub), lembrancas: pontos(s.monokub.lembrancas, 3),
+      objetos: doTipo("objeto").map(i => ({ id: i.id, name: i.name, img: i.img, uso: i.system.uso, de: i.system.de, tipo: TIPOS_PRESENTE[i.system.tipo] })), dons: doTipo("dom"), planos: doTipo("plano"),
+      kubs: opcoes({ ...MONOKUBS, [MONOKUB_PROPRIO]: "Criar o meu" }, m.qual), criando: m.qual === MONOKUB_PROPRIO,
+      liberadas: LEMBRANCAS.map((l, i) => ({ ...l, tem: m.lembrancas > i })), temRosto: m.lembrancas >= 2, temNome: m.lembrancas >= 3,
+      pessoasKub: s.vivo ? [] : game.actors.filter(a => a.type === "aluno" && a.system.vivo).map(a => ({ id: a.id, nome: a.name, sel: a.id === m.pessoa })),
+      comandos: [...Object.values(COMANDOS), ...(kub ? [kub.comando] : [])], kub, pontosKub: pontos(s.monokub.pontos, LIMITES.pontosMonokub), lembrancas: pontos(s.monokub.lembrancas, 3),
       travessuras: s.vivo ? [] : [...(kub ? [{ id: "proprio", tipo: "travessura", ...kub.travessura }] : []), ...lista(TRAVESSURAS, "travessura")],
-      ajudas: s.vivo ? [] : [...(kub ? [{ id: "proprio", tipo: "ajuda", ...kub.ajuda }] : []), ...lista(AJUDAS, "ajuda").filter(a => a.id !== "empurrao"), { id: "exisal", tipo: "ajuda", nome: "Exisal", texto: "Um robô gigante move, bloqueia ou abre algo impossível. Uma vez por campanha.", custo: 5 }]
+      ajudas: s.vivo ? [] : [
+        ...(kub ? [{ id: "proprio", tipo: "ajuda", ...kub.ajuda }] : []),
+        ...(m.qual === MONOKUB_PROPRIO && m.heranca ? [{ id: "heranca", tipo: "ajuda", nome: "Herança", texto: `${m.heranca}. Uma vez por capítulo`, custo: 1 }] : []),
+        ...lista(AJUDAS, "ajuda").filter(a => a.id !== "empurrao").map(a => (a.id === "cochicho" && podeDeGraca(m, "cochicho") ? { ...a, custo: "de graça" } : a))
+      ]
     };
   }
 }
@@ -269,6 +351,7 @@ export class FichaItem extends Base(ItemSheetV2) {
     const c = await super._prepareContext(options);
     const t = this.document.type, s = c.s;
     const ctx = { ...c, ehProva: t === "prova", ehObjeto: t === "objeto", ehDom: t === "dom", ehPlano: t === "plano" };
+    if (t === "objeto") ctx.presentes = opcoes(TIPOS_PRESENTE, s.tipo);
     if (t === "prova") Object.assign(ctx, {
       tipos: opcoes(TIPOS_PISTA, s.tipo), estados: opcoes({ oculta: "Oculta", encontrada: "Encontrada", apresentada: "Apresentada" }, s.estado)
     });

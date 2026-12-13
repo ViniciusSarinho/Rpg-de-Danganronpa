@@ -1,11 +1,11 @@
-import { CAMINHO, ESTADO_INICIAL, FASES, ID, PERICIAS, compat } from "./config.mjs";
-import { LIMITES, acoesPorJogador, apurar, disputaDeAlibi, limitar, proximaFala } from "./regras.mjs";
+import { CAIXAS_DA_NOITE, CAMINHO, CONDICOES, ESTADO_INICIAL, FASES, HORARIOS, ID, MARCOS, PERICIAS, REACOES, compat } from "./config.mjs";
+import { LIMITES, acoesPorJogador, apurar, avancosDoCapitulo, conselhoDaTensao, disputaCoberta, limitar, proximaFala, reacaoAoPresente } from "./regras.mjs";
 import { SORTEIOS, gerarAmbiente, importarConteudo, sortearDe } from "./conteudo.mjs";
-import { avisar, meuAluno, mudarDesespero, perguntar, rolarSimples, somarAjuda } from "./rolagem.mjs";
+import { avisar, meuAluno, mudarDesespero, mudarEsperanca, perguntar, rolarCoberta, rolarSimples, somarAjuda } from "./rolagem.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const CANAL = `system.${ID}`;
-const ELENCO = "elenco";
+const ELENCO = "elenco", ESCONDIDO = "Escondido";
 const confirmar = (title, texto) => DialogV2.confirm({ window: { title }, content: `<p>${texto}</p>`, rejectClose: false });
 const agora = () => game.time?.serverTime ?? Date.now();
 
@@ -13,6 +13,9 @@ const alunos = () => game.actors.filter(a => a.type === "aluno");
 const vivos = () => alunos().filter(a => a.system.vivo);
 const deJogador = a => game.users.some(u => !u.isGM && a.testUserPermission(u, "OWNER"));
 const nomeDe = id => (id === ELENCO ? "Elenco do narrador" : game.actors.get(id)?.name ?? "?");
+const narradores = () => game.users.filter(u => u.isGM).map(u => u.id);
+/** Quem lê o que é só de um personagem: os donos dele e o narrador. */
+const donosDe = (...atores) => [...new Set([...narradores(), ...game.users.filter(u => atores.some(a => a.testUserPermission(u, "OWNER"))).map(u => u.id)])];
 const texto = (t, max = 300) => String(t ?? "").trim().slice(0, max);
 
 /** Estado compartilhado da mesa. Só o narrador grava; os jogadores pedem pelo socket. */
@@ -49,7 +52,11 @@ export const mesa = {
     const u = game.users.get(usuario), ator = game.actors.get(dados?.ator);
     if (!u || !ator || !ator.testUserPermission(u, "OWNER")) return;
     if (acao === "ajudar") return somarAjuda(game.messages.get(dados.mensagem), ator, dados.tipo);
+    if (acao === "coberta") return dados.ficha ? rolarCoberta(ator, dados.ficha) : undefined;
+    if (acao === "exisal") return chamarExisal(ator);
     if (!ator.system.vivo) return;
+    if (acao === "dar") return darPresente(ator, ator.items.get(dados.item), game.actors.get(dados.alvo));
+    if (acao === "recibo") return avisar("Recibo da loja", `${ator.name} comprou: ${texto(dados.item)}.`, { para: narradores() });
     const id = ator.id;
 
     if (acao === "votar") {
@@ -99,6 +106,30 @@ export const mesa = {
     }
   }
 };
+
+/** Só um Exisal por capítulo na mesa inteira. Custa todos os pontos. */
+async function chamarExisal(ator) {
+  const k = ator.system.monokub;
+  if (ator.system.vivo || k.pontos < LIMITES.pontosMonokub) return;
+  let veio = false;
+  await mesa.mudar(e => { if (e.exisal) return false; e.exisal = true; veio = true; });
+  if (!veio) return avisar("Exisal", "Um Exisal já apareceu neste capítulo. Só no próximo.", { para: donosDe(ator) });
+  await ator.update({ "system.monokub.pontos": 0 });
+  return avisar("Exisal!", `${ator.name} chama um robô gigante, que chega quebrando a parede. Todos na escola ouvem. Ele fica por uma cena e obedece a três comandos. O lugar fica danificado, e Monokuma vai cobrar uma tarefa.`, { ator });
+}
+
+/** O presente muda de mãos. A reação só aparece para quem recebeu: a pessoa decide o que mostrar. */
+async function darPresente(ator, item, alvo) {
+  if (item?.type !== "objeto" || alvo?.type !== "aluno" || alvo === ator) return;
+  const copia = item.toObject(), nome = item.name, tipo = item.system.tipo;
+  copia.system.de = ator.name;
+  await Item.create(copia, { parent: alvo });
+  await item.delete();
+  await avisar("Presente", `${ator.name} dá a ${alvo.name}: ${nome}.`, { ator });
+  if (!tipo) return;
+  const r = REACOES[reacaoAoPresente(tipo, alvo.system.gosto)];
+  return avisar(`${alvo.name}: ${r.nome}`, `${nome}, de ${ator.name}. ${r.texto}`, { para: donosDe(alvo) });
+}
 
 /** Passa a palavra: cortes com prova, depois mãos, depois a ordem da iniciativa. */
 function avancar(e) {
@@ -151,46 +182,76 @@ async function rolarIniciativa() {
   });
 }
 
-/** Disputa de álibi. Só o narrador vê os números; a mesa vê o que o resultado permite perceber. */
-async function disputarAlibi() {
+/**
+ * Disputa coberta entre dois personagens: ler alguém, interrogar ou insistir num pedido.
+ * Só o narrador vê os números. Cada lado recebe apenas o que o resultado permite saber.
+ */
+async function disputar() {
   const pessoas = vivos().map(a => ({ id: a.id, nome: a.name }));
   if (pessoas.length < 2) return ui.notifications.warn("É preciso haver dois alunos vivos.");
-  const r = await perguntar("Disputa de álibi", "dialogo-alibi", { pessoas }, "Rolar em segredo", "fa-solid fa-user-secret");
+  const r = await perguntar("Disputa em segredo", "dialogo-disputa", { pessoas }, "Rolar em segredo", "fa-solid fa-user-secret");
   if (!r) return;
-  const conta = game.actors.get(r.conta), investiga = game.actors.get(r.investiga);
-  if (conta === investiga) return ui.notifications.warn("Escolha duas pessoas diferentes.");
-  const c = await rolarSimples(conta, r.verdade === "sim" ? "persuasao" : "enganacao", r.extraConta);
-  const i = await rolarSimples(investiga, r.pericia, r.extraInvestiga);
-  const fim = disputaDeAlibi(c.total, i.total);
-  if (fim !== "acredita") await conta.update({ "system.condicoes.suspeito": true });
-  await ChatMessage.create({
-    whisper: game.users.filter(u => u.isGM).map(u => u.id), rolls: [c.roll, i.roll],
-    content: await compat.renderTemplate(`${CAMINHO}/cartao-aviso.hbs`, { titulo: "Álibi (só o narrador vê)", texto: `${conta.name}: ${c.total}. ${investiga.name}, com ${PERICIAS[r.pericia].nome}: ${i.total}.` })
-  });
-  await avisar("Álibi", {
-    acredita: `${investiga.name} acredita na história de ${conta.name}, até surgir uma prova contra.`,
-    decide: `${investiga.name} decide se a história de ${conta.name} parece verdade. ${conta.name} fica Suspeito.`,
-    encurralado: `${investiga.name} decide se a história de ${conta.name} parece verdade. ${conta.name} fica Suspeito e responde a uma pergunta extra com um detalhe verdadeiro.`
-  }[fim]);
+  const defende = game.actors.get(r.defende), ataca = game.actors.get(r.ataca);
+  if (defende === ataca) return ui.notifications.warn("Escolha duas pessoas diferentes.");
+  const insiste = r.tipo === "insistir";
+  if (insiste && !r.gratis) {
+    if (ataca.system.esperanca.value < 1) return ui.notifications.warn(`${ataca.name} não tem Esperança para insistir.`);
+    await mudarEsperanca(ataca, -1);
+  }
+  const d = await rolarSimples(defende, r.comDefesa, r.extraDefende);
+  const a = await rolarSimples(ataca, r.comAtaque, r.extraAtaca);
+  const fim = disputaCoberta(d.total, a.total);
+  await avisar("Disputa (só o narrador vê)", `${defende.name}, com ${PERICIAS[r.comDefesa].nome}: ${d.total}. ${ataca.name}, com ${PERICIAS[r.comAtaque].nome}: ${a.total}.`, { para: narradores() });
+
+  if (insiste) {
+    await avisar("Eu insisto", `${ataca.name} insiste num pedido a ${defende.name}. ${defende.name} vai responder.`, { ator: ataca });
+    await avisar("Sua resposta", {
+      defesa: "Você venceu. Responda o que quiser: verdade, mentira ou silêncio.",
+      leve: "Você perdeu por pouco. Responda algo verdadeiro, mesmo que pequeno e incompleto.",
+      forte: "Você perdeu por 5 ou mais. Responda a verdade, completa, para aquela pergunta."
+    }[fim], { para: donosDe(defende) });
+    if (fim === "forte") await avisar("Você percebe", `A resposta de ${defende.name} é verdadeira e completa.`, { para: donosDe(ataca) });
+    return;
+  }
+  const frase = {
+    defesa: "Parece sincero. Pode ser verdade ou uma boa mentira.",
+    leve: `Algo não encaixa. ${defende.name} mostra um sinal: uma pausa, um olhar. Pode ser mentira ou nervosismo.`,
+    forte: `Algo não encaixa, e ${ataca.name} sabe onde.`
+  }[fim];
+  if (r.tipo === "ler") return avisar(`${ataca.name} lê ${defende.name}`, `${frase}${fim === "forte" ? " Pergunte: “De que parte você quer fugir?” A resposta é verdadeira." : ""}`, { para: donosDe(ataca, defende) });
+  if (fim !== "defesa") await defende.update({ "system.condicoes.suspeito": true });
+  const efeito = {
+    defesa: `${ataca.name} acredita, até surgir uma prova contra.`,
+    leve: `${ataca.name} decide se acredita. ${defende.name} fica Suspeito.`,
+    forte: `${defende.name} fica Suspeito e precisa dar um detalhe verdadeiro sobre aquela noite, à sua escolha.`
+  }[fim];
+  return avisar("Interrogatório", `${frase} ${efeito}`);
 }
 
 const limpoDoCaso = () => {
-  const { arquivo, temas, temaAtual, ordem, vez, fala, maos, duelos, perguntas, provas, votacao, votos, acoes } = ESTADO_INICIAL();
-  return { arquivo, temas, temaAtual, ordem, vez, fala, maos, duelos, perguntas, provas, votacao, votos, acoes };
+  const { arquivo, temas, temaAtual, ordem, vez, fala, maos, duelos, perguntas, avisados, provas, votacao, votos, acoes } = ESTADO_INICIAL();
+  return { arquivo, temas, temaAtual, ordem, vez, fala, maos, duelos, perguntas, avisados, provas, votacao, votos, acoes };
 };
 
+const noiteVazia = () => ({ ...Object.fromEntries(Object.keys(HORARIOS).map(h => [h, { onde: "", fazendo: "", com: "" }])), caixa: "", enviado: false });
+
 async function proximoCapitulo() {
-  if (!await confirmar("Próximo capítulo", "Avançar o capítulo? O caso é zerado. Quem está vivo ganha 1 avanço e volta a ter pelo menos 3 de Esperança. Dons e alívios são renovados.")) return;
-  await mesa.mudar(e => { e.capitulo += 1; e.fase = "cotidiano"; Object.assign(e, limpoDoCaso()); });
+  if (!await confirmar("Próximo capítulo", "Avançar o capítulo? O caso e os cartões da Noite são zerados. Quem está vivo ganha 1 avanço, ou 2 com três marcos, recupera toda a Vida e volta a ter pelo menos 3 de Esperança. Dons e alívios são renovados.")) return;
+  await mesa.mudar(e => { e.capitulo += 1; e.fase = "cotidiano"; Object.assign(e, limpoDoCaso(), { exisal: false, ordemDaNoite: [], tensao: LIMITES.tensaoInicial, holofote: {} }); });
+  const linhas = [];
   for (const a of alunos()) {
-    const s = a.system;
+    const s = a.system, ganhos = avancosDoCapitulo(Object.values(s.marcos).filter(Boolean).length);
     await a.update(s.vivo ? {
-      "system.esperanca.value": Math.max(s.esperanca.value, LIMITES.esperancaInicial), "system.avancos": s.avancos + 1,
-      "system.alivio": { usado: 0, formas: [] }, "system.cenas": 0
-    } : { "system.monokub.pontos": Math.max(s.monokub.pontos, LIMITES.pontosMonokubInicio) });
+      "system.esperanca.value": Math.max(s.esperanca.value, LIMITES.esperancaInicial), "system.avancos": s.avancos + ganhos,
+      "system.marcos": Object.fromEntries(Object.keys(MARCOS).map(k => [k, false])),
+      "system.vida.value": null, "system.condicoes.suspeito": false, "system.condicoes.inconsciente": false,
+      "system.alivio": { usado: 0, formas: [] }, "system.cenas": 0, "system.complicacoes": 0, "system.livres": 0, "system.noite": noiteVazia()
+    } : { "system.monokub.pontos": Math.max(s.monokub.pontos, LIMITES.pontosMonokubInicio), "system.monokub.usos": [] });
+    if (s.vivo) linhas.push(`${a.name}: ${ganhos}`);
     const usados = a.items.filter(i => i.type === "dom" && i.system.usado).map(i => ({ _id: i.id, "system.usado": false }));
     if (usados.length) await a.updateEmbeddedDocuments("Item", usados);
   }
+  if (linhas.length) await avisar(`Capítulo ${mesa.estado.capitulo}`, `Avanços ganhos. ${linhas.join("; ")}. Cada avanço precisa de uma frase sobre o que a pessoa viveu. Revejam também o Mapa de Desejos.`);
 }
 
 /** Ações que só o narrador usa. Ficam separadas para que a conferência seja feita num lugar só. */
@@ -199,15 +260,36 @@ const SO_NARRADOR = {
   verdade(alvo) { const n = Number(alvo.dataset.n); return mesa.mudar(e => { e.verdades = e.verdades === n ? n - 1 : n; }); },
   proximoCapitulo,
   async novaSessao() {
-    for (const a of alunos()) if (a.system.cenas) await a.update({ "system.cenas": 0 });
-    ui.notifications.info("Nova sessão: cada pessoa pode ganhar 2 de Esperança com cenas outra vez.");
+    for (const a of alunos()) if (a.system.cenas || a.system.complicacoes) await a.update({ "system.cenas": 0, "system.complicacoes": 0 });
+    await mesa.mudar(e => { Object.assign(e, { tensao: LIMITES.tensaoInicial, holofote: {} }); });
+    ui.notifications.info("Nova sessão: Tensão em 2, holofote zerado, e cada pessoa pode ganhar Esperança com cenas e complicações outra vez.");
   },
   acao(alvo) {
     const { id, n } = alvo.dataset;
     return mesa.mudar(e => { e.acoes[id] = e.acoes[id] === Number(n) ? Number(n) - 1 : Number(n); });
   },
   publicar() { return mesa.mudar(e => { e.arquivo.publicado = !e.arquivo.publicado; }); },
-  alibi: disputarAlibi,
+  tensao(alvo) { return mesa.mudar(e => { e.tensao = limitar(alvo.dataset.n ?? e.tensao + Number(alvo.dataset.muda), 0, LIMITES.tensaoMax); }); },
+  holofote(alvo) {
+    const { id, muda } = alvo.dataset;
+    return mesa.mudar(e => { e.holofote[id] = Math.max(0, (e.holofote[id] ?? 0) + Number(muda)); });
+  },
+  /** A ordem das cenas da Noite é sorteada, para ninguém adivinhar qual foi a do crime. */
+  ordemDaNoite() {
+    const ids = vivos().filter(deJogador).map(a => a.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    return mesa.mudar(e => { e.ordemDaNoite = ids; });
+  },
+  async reabrirCartoes() { for (const a of vivos()) if (a.system.noite.enviado) await a.update({ "system.noite.enviado": false }); },
+  async acertou() {
+    if (!await confirmar("A turma acertou", "Dar 1 de Esperança e 3 Monocoins a cada personagem de jogador que está vivo?")) return;
+    for (const a of vivos().filter(deJogador)) await a.update({ "system.esperanca.value": limitar(a.system.esperanca.value + 1, 0, LIMITES.esperancaMax), "system.moedas": a.system.moedas + 3 });
+    return avisar("A turma acertou", "Cada pessoa viva ganha 1 de Esperança e 3 Monocoins.");
+  },
+  disputa: disputar,
   iniciativa: rolarIniciativa,
   async novoTema() {
     const r = await perguntar("Novo tema de debate", "dialogo-texto", { rotulo: "Qual é a pergunta?", dica: "Uma pergunta por debate. Exemplo: de quem é o pó branco?" }, "Criar", "fa-solid fa-plus");
@@ -227,17 +309,19 @@ const SO_NARRADOR = {
   },
   proxima() { return mesa.mudar(avancar); },
   maisTempo() { return mesa.mudar(e => { if (!e.fala) return false; e.fala.fim = Math.max(e.fala.fim, agora()) + 30000; }); },
-  /** A fala não acrescentou nada: +1 de Desespero e fora deste tema. */
+  /** A fala não acrescentou nada: +1 de Desespero e fora deste tema. A primeira vez de cada pessoa é só um aviso. */
   async vazio() {
-    let id = null;
+    let id = null, aviso = false;
     await mesa.mudar(e => {
       if (!e.fala) return false;
       id = e.fala.id;
+      if (!e.avisados.includes(id)) { e.avisados.push(id); aviso = true; avancar(e); return; }
       e.temas.find(t => t.id === e.temaAtual).fora.push(id);
       avancar(e);
     });
     const ator = game.actors.get(id);
     if (!id) return;
+    if (aviso) return avisar("Aviso de ponto vazio", `A fala de ${nomeDe(id)} não acrescentou nada. Na próxima, a pessoa ganha 1 de Desespero e fica fora do tema.`);
     await avisar("Ponto vazio", `${nomeDe(id)} não acrescentou nada ao debate${ator ? ", ganha 1 de Desespero" : ""} e só volta a falar no próximo tema.`);
     if (ator) await mudarDesespero(ator, 1);
   },
@@ -303,15 +387,16 @@ export class Painel extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext() {
     const e = mesa.estado, narra = game.user.isGM;
-    // A turma não vê que a sessão extra está acontecendo.
-    if (!narra && FASES[e.fase].grupo === "Sessão extra") e.fase = "noite";
+    // A turma não vê que um crime está sendo combinado ou encenado.
+    if (!narra && FASES[e.fase].grupo === ESCONDIDO) e.fase = "noite";
     const pontos = (v, m) => Array.from({ length: m }, (_, i) => ({ n: i + 1, cheio: i < v }));
     const abas = { capitulo: "Capítulo", investigacao: "Investigação", julgamento: "Julgamento", ...(narra ? { narrador: "Narrador" } : {}) };
     // Sem escolha, abre na aba da fase em que a mesa está.
     const daFase = { descoberta: "investigacao", investigacao: "investigacao", julgamento: "julgamento" }[e.fase] ?? "capitulo";
     const aba = abas[this.abaAtual] ? this.abaAtual : daFase;
+    this.abaVisivel = aba;
     const grupos = {};
-    for (const [id, f] of Object.entries(FASES)) (grupos[f.grupo] ??= { nome: f.grupo, fases: [] }).fases.push({ id, nome: f.nome, ativa: id === e.fase });
+    for (const [id, f] of Object.entries(FASES)) if (narra || f.grupo !== ESCONDIDO) (grupos[f.grupo] ??= { nome: f.grupo, fases: [] }).fases.push({ id, nome: f.nome, ativa: id === e.fase });
     const jogam = vivos().filter(deJogador), maximo = acoesPorJogador(jogam.length);
     const tema = e.temas.find(t => t.id === e.temaAtual), eu = meuAluno();
     const r = apurar(e.votos);
@@ -320,7 +405,17 @@ export class Painel extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       narra, e, fase: FASES[e.fase], grupos: Object.values(grupos), verdades: pontos(e.verdades, 5),
       abas: Object.entries(abas).map(([id, nome]) => ({ id, nome, ativa: id === aba })), [aba]: true,
-      maximo, acoes: jogam.map(a => ({ id: a.id, nome: a.name, usadas: e.acoes[a.id] ?? 0, pontos: pontos(e.acoes[a.id] ?? 0, maximo) })),
+      tensao: Array.from({ length: LIMITES.tensaoMax + 1 }, (_, n) => ({ n, ativa: n === e.tensao })), conselho: conselhoDaTensao(e.tensao),
+      turma: narra ? vivos().map(a => {
+        const s = a.system;
+        return {
+          id: a.id, nome: a.name, vida: `${s.vida.value}/${s.vida.max}`, atencao: s.atencao, instinto: s.instinto, movimento: s.movimento, desespero: s.desespero.value, esperanca: s.esperanca.value,
+          condicoes: Object.entries(CONDICOES).filter(([k]) => s.condicoes[k]).map(([, c]) => c.nome).join(", "), holofote: e.holofote[a.id] ?? 0
+        };
+      }) : [],
+      noite: narra ? cartoesDaNoite(e, jogam) : null,
+      // Um ponto a mais, para o capítulo com dois corpos.
+      maximo, maximoDobro: maximo + 1, acoes: jogam.map(a => ({ id: a.id, nome: a.name, usadas: e.acoes[a.id] ?? 0, pontos: pontos(e.acoes[a.id] ?? 0, maximo + 1) })),
       mostraArquivo: narra || e.arquivo.publicado,
       arquivo: [["vitima", "Vítima"], ["hora", "Hora aproximada"], ["local", "Onde o corpo foi achado"], ["causa", "Causa da morte"], ["detalhes", "Ferimentos e observações"]]
         .map(([id, nome]) => ({ id, nome, valor: e.arquivo[id] })).filter(c => narra || c.valor),
@@ -367,17 +462,32 @@ export class Painel extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
+/** Os cartões lado a lado, por horário, para ver quem estava perto de quem. */
+function cartoesDaNoite(e, jogam) {
+  const enviados = jogam.filter(a => a.system.noite.enviado);
+  return {
+    faltam: jogam.filter(a => !a.system.noite.enviado).map(a => a.name).join(", "),
+    horarios: enviados.length ? Object.entries(HORARIOS).map(([h, nome]) => ({ nome, linhas: enviados.map(a => ({ nome: a.name, ...a.system.noite[h] })) })) : [],
+    caixas: enviados.map(a => ({ nome: a.name, caixa: CAIXAS_DA_NOITE[a.system.noite.caixa]?.nome ?? "Nenhuma caixa" })),
+    ordem: e.ordemDaNoite.map(nomeDe).join(", ")
+  };
+}
+
 async function mudarFase(fase) {
   if (mesa.estado.fase === fase) return;
   await mesa.mudar(e => { e.fase = fase; });
   if (painel) painel.abaAtual = null;
-  // O que acontece na sessão extra não é anunciado à turma.
-  if (FASES[fase].grupo === "Sessão extra") return painel?.render();
+  // O planejamento e o crime não são anunciados à turma.
+  if (FASES[fase].grupo === ESCONDIDO) return painel?.render();
   await avisar(`Capítulo ${mesa.estado.capitulo}: ${FASES[fase].nome}`, FASES[fase].dica);
   return painel?.render();
 }
 
 let painel = null;
+/** Vida e cartões vêm das fichas. Só redesenha as abas que os mostram e que não têm texto por salvar. */
+export const atualizarPainel = foundry.utils.debounce(() => {
+  if (painel?.rendered && game.user.isGM && ["capitulo", "narrador"].includes(painel.abaVisivel)) painel.render();
+}, 150);
 export function abrirPainel() {
   painel ??= new Painel();
   return painel.render(true);

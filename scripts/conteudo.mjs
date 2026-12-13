@@ -1,8 +1,8 @@
-import { ID, PILARES, TIPOS_PISTA, compat } from "./config.mjs";
+import { ID, PILARES, TIPOS_PISTA, TIPOS_PRESENTE, compat } from "./config.mjs";
 import { PISTA_BASE } from "./regras.mjs";
 
 /** Dons, presentes e sorteios tirados do livro por ferramentas/montar.mjs. Carregados ao abrir o mundo. */
-export const conteudo = { dons: [], presentes: [], aleatorias: [], motivos: [], monokuma: [], conversa: [] };
+export const conteudo = { dons: [], presentes: [], loja: [], precos: [], eventos: [], surpresas: [], aleatorias: [], motivos: [], monokuma: [], perguntas: [] };
 export async function carregarConteudo() {
   const r = await fetch(`systems/${ID}/conteudo.json`);
   if (r.ok) Object.assign(conteudo, await r.json());
@@ -16,8 +16,18 @@ const PESSOA = {
 };
 
 export const SORTEIOS = {
-  conversa: "Pergunta para puxar conversa", motivos: "Motivo", monokuma: "Movimento do Monokuma", segredo: "Segredo"
+  eventos: "Evento", perguntas: "Pergunta", presentes: "Presente", motivos: "Motivo", surpresas: "Surpresa da Noite", monokuma: "Movimento do Monokuma", segredo: "Segredo"
 };
+/** Cada linha do livro como texto corrido, para o chat e para as tabelas. */
+const EM_TEXTO = {
+  eventos: e => `${e.nome}. ${e.texto}. Desafio: ${e.desafio}. Prêmio: ${e.premio}.`,
+  presentes: p => `${p.nome} (${p.tipo}). ${p.uso}.`,
+  aleatorias: a => `${a.ficou}. ${a.entrega}.`
+};
+const emTexto = tipo => conteudo[tipo].map(EM_TEXTO[tipo] ?? String);
+/** O livro diz "Conforto"; a ficha guarda "conforto". */
+const tipoDePresente = nome => Object.keys(TIPOS_PRESENTE).find(k => TIPOS_PRESENTE[k] === nome) ?? "";
+export const dadosDoPresente = p => ({ name: p.nome, type: "objeto", system: { uso: p.uso, tipo: tipoDePresente(p.tipo), descricao: "Presente da Máquina MonoMono" } });
 
 const AMBIENTE = {
   lugar: ["Estufa", "Biblioteca circular", "Cozinha industrial", "Piscina coberta", "Sala de máquinas", "Teatro pequeno", "Enfermaria", "Observatório", "Lavanderia", "Ateliê", "Ginásio", "Sala de química", "Sala de música", "Arquivo", "Refeitório", "Terraço gradeado"],
@@ -37,7 +47,7 @@ const AMBIENTE = {
 };
 
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
-export const sortearDe = tipo => sortear(tipo === "segredo" ? PESSOA.segredo : conteudo[tipo]);
+export const sortearDe = tipo => sortear(tipo === "segredo" ? PESSOA.segredo : emTexto(tipo));
 export const sortearPersonagem = () => ({ talento: `Ultimate ${sortear(PESSOA.talento)}`, fachada: sortear(PESSOA.fachada), segredo: sortear(PESSOA.segredo), sonho: sortear(PESSOA.sonho) });
 
 /** Dados de um novo Local, pronto para Actor.create. */
@@ -114,8 +124,8 @@ export async function importarConteudo({ perguntarAntes = false } = {}) {
     await Item.createDocuments(faltam.map(({ nome, ...system }) => ({ name: nome, type: "dom", folder, system, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER } })));
   }
   const tabelas = Object.entries({
-    "Máquina MonoMono": conteudo.presentes, "Motivos": conteudo.motivos, "Movimentos do Monokuma": conteudo.monokuma,
-    "Perguntas para puxar conversa": conteudo.conversa, "Pista aleatória": conteudo.aleatorias.map(a => `${a.ficou}. ${a.entrega}.`),
+    "Máquina MonoMono": emTexto("presentes"), "Motivos": emTexto("motivos"), "Movimentos do Monokuma": emTexto("monokuma"), "Pista aleatória": emTexto("aleatorias"),
+    "Eventos": emTexto("eventos"), "Surpresas da Noite": emTexto("surpresas"), "Cem perguntas": emTexto("perguntas"),
     "Fachadas": PESSOA.fachada, "Segredos": PESSOA.segredo, "Sonhos": PESSOA.sonho
   }).filter(([nome]) => !game.tables.getName(nome));
   if (tabelas.length) {
