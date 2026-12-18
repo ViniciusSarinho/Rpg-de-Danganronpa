@@ -44,6 +44,8 @@ const Base = classe => class extends HandlebarsApplicationMixin(classe) {
   _processFormData(event, form, formData) {
     const dados = super._processFormData(event, form, formData);
     if (dados.system?.lacos && !Array.isArray(dados.system.lacos)) dados.system.lacos = Object.values(dados.system.lacos);
+    const r = dados.system?.visual?.retratos;
+    if (r && !Array.isArray(r)) dados.system.visual.retratos = Object.values(r);
     return dados;
   }
 
@@ -155,6 +157,22 @@ export class FichaAluno extends Base(ActorSheetV2) {
         await mudarEsperanca(this.document, 1);
         await avisar(this.document.name, `${r.resultado === "nao" ? "Pediu algo importante e ouviu um não" : "Cedeu algo que custava"}: ganha 1 de Esperança. Cada um decide se o laço sobe, desce ou fica igual.`, { ator: this.document });
       },
+      /** Retratos do Palco: um por expressão. */
+      novoRetrato() {
+        const retratos = this.document.system.toObject().visual.retratos;
+        const nome = retratos.length ? "" : "normal";
+        return this.document.update({ "system.visual.retratos": [...retratos, { nome, img: retratos.length ? "" : this.document.img }] });
+      },
+      apagarRetrato(_e, alvo) {
+        const retratos = this.document.system.toObject().visual.retratos;
+        retratos.splice(Number(alvo.dataset.i), 1);
+        return this.document.update({ "system.visual.retratos": retratos });
+      },
+      escolherRetrato(_e, alvo) {
+        if (!this.isEditable) return;
+        const i = Number(alvo.dataset.i), retratos = this.document.system.toObject().visual.retratos;
+        new compat.FilePicker({ type: "image", current: retratos[i]?.img, callback: img => { retratos[i].img = img; this.document.update({ "system.visual.retratos": retratos }); } }).browse();
+      },
       novoLaco() {
         const lacos = this.document.system.toObject().lacos;
         return this.document.update({ "system.lacos": [...lacos, {}] });
@@ -223,7 +241,7 @@ export class FichaAluno extends Base(ActorSheetV2) {
   async _prepareContext(options) {
     const c = await super._prepareContext(options);
     const { system: s, items } = this.document;
-    const abas = { resumo: "Resumo", pericias: "Perícias", lacos: "Laços", segredo: "Segredo", dossie: "Dossiê", itens: "Itens", capitulo: "Capítulo", diario: "Diário", ...(s.vivo ? {} : { monokub: "Monokub" }) };
+    const abas = { resumo: "Resumo", pericias: "Perícias", lacos: "Laços", segredo: "Segredo", dossie: "Dossiê", itens: "Itens", capitulo: "Capítulo", diario: "Diário", visual: "Visual", ...(s.vivo ? {} : { monokub: "Monokub" }) };
     if (!abas[this.tabGroups.principal]) this.tabGroups.principal = "resumo";
     const aba = this.tabGroups.principal;
     const doTipo = t => items.filter(i => i.type === t).sort((a, b) => a.sort - b.sort);
@@ -260,6 +278,7 @@ export class FichaAluno extends Base(ActorSheetV2) {
       alivio: `${s.alivio.usado} de ${LIMITES.alivioPorCapitulo} de alívio usado neste capítulo. Mínimo: ${piso}.`,
       lacos: s.lacos.map(l => ({ ...l, estados: opcoes(ESTADOS_DESEJO, l.estado), niveis: [3, 2, 1, 0, -1, -2, -3].map(n => ({ n, nome: `${sinal(n)} ${NIVEIS_LACO[n]}`, sel: n === l.nivel })) })),
       provas: doTipo("prova").map(i => ({ item: i, usada: i.system.estado === "apresentada" })),
+      retratos: s.visual.retratos.map((r, i) => ({ ...r, i })),
       objetos: doTipo("objeto").map(i => ({ id: i.id, name: i.name, img: i.img, uso: i.system.uso, de: i.system.de, tipo: TIPOS_PRESENTE[i.system.tipo] })), dons: doTipo("dom"), planos: doTipo("plano"),
       kubs: opcoes({ ...MONOKUBS, [MONOKUB_PROPRIO]: "Criar o meu" }, m.qual), criando: m.qual === MONOKUB_PROPRIO,
       liberadas: LEMBRANCAS.map((l, i) => ({ ...l, tem: m.lembrancas > i })), temRosto: m.lembrancas >= 2, temNome: m.lembrancas >= 3,
@@ -281,6 +300,7 @@ export class FichaLocal extends Base(ActorSheetV2) {
     actions: {
       ...acoesDeItem,
       /** Copia a pista para quem encontrou, sem levar junto o que só o narrador lê. */
+      levarAoPalco() { return game.danganronpa.palco.levar(this.document); },
       async entregar(_e, alvo) {
         if (!game.user.isGM) return;
         const prova = itemDe(this, alvo);

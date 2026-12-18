@@ -1,0 +1,11 @@
+<div class="us-form">
+  <label><span>Nome que aparece ao passar o mouse</span><input type="text" name="nome" value="{{p.nome}}" placeholder="Piano"></label>
+  <label><span>Tipo</span><select name="tipo">{{#each tipos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+  <label><span>O que a pessoa vê (todos leem)</span><textarea name="texto" rows="3" placeholder="As teclas estão empoeiradas, menos três.">{{p.texto}}</textarea></label>
+  <label><span>Pista ligada (das pistas deste Local)</span><select name="prova"><option value="">Nenhuma</option>{{#each provas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+  <label class="us-vivo"><input type="checkbox" name="direto" value="1" {{#if p.direto}}checked{{/if}}> <span>Entregar a pista sem rolagem a quem clicar primeiro</span></label>
+  {{#unless novo}}
+  {{#if p.achado}}<label class="us-vivo"><input type="checkbox" name="esconder" value="1"> <span>Esconder de novo (achado por {{p.quem}})</span></label>{{/if}}
+  <label class="us-vivo"><input type="checkbox" name="apagar" value="1"> <span>Apagar este ponto</span></label>
+  {{/unless}}
+</div>

@@ -82,4 +82,4 @@ Preencha com o culpado. No Foundry, ela é o item **Plano**.
 | O que o Arquivo Monokuma omite | Uma única coisa |
 | Álibi do culpado | O que ele vai dizer, e onde isso tem um furo |
 
-Um caso completo está em [Caso de exemplo](36-caso-exemplo.md).
+Um caso completo está em [Caso de exemplo](37-caso-exemplo.md).

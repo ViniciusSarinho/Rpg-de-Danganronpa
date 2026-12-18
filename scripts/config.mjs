@@ -134,7 +134,8 @@ export const HORARIOS = { cedo: "Cedo (22h à 0h)", tarde: "Tarde (0h às 3h)", 
 export const CAIXAS_DA_NOITE = {
   plano: { nome: "Tenho um plano", dica: "Quero tentar algo contra alguém, ou a favor. Precisamos conversar" },
   encontro: { nome: "Quero um encontro", dica: "Combinei, ou gostaria de combinar, com uma pessoa" },
-  surpresa: { nome: "Quero uma surpresa", dica: "Não sei o que fazer. O narrador sorteia uma cena" }
+  surpresa: { nome: "Quero uma surpresa", dica: "Não sei o que fazer. O narrador sorteia uma cena" },
+  sem: { nome: "Sem cena", dica: "Passo a noite como escrevi. Se algo acontecer perto de mim, o narrador me chama" }
 };
 
 /** Colunas da tabela de preço de um sucesso parcial. */
@@ -228,7 +229,9 @@ export const ESTADO_INICIAL = () => ({
   arquivo: { publicado: false, vitima: "", hora: "", local: "", causa: "", detalhes: "" },
   temas: TEMAS.map((nome, i) => ({ id: `tema${i + 1}`, nome, conclusao: "", encerrado: false, fora: [], cortes: [] })),
   temaAtual: null, ordem: [], vez: -1, fala: null, maos: [], duelos: [], perguntas: 3, avisados: [],
-  provas: [], votacao: "fechada", votos: {}
+  provas: [], votacao: "fechada", votos: {},
+  // Quem já foi lido nesta cena. Ninguém mais tenta ler a mesma pessoa até a próxima.
+  lidos: []
 });
 
 /* Os nomes abaixo mudaram de lugar entre a v12 e a v13. */

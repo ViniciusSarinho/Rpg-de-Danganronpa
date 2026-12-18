@@ -57,6 +57,17 @@ Com o grupo dividido, alterne a cada três a cinco minutos. Corte logo **depois 
 - Use **Atenção** e **Instinto** em silêncio. Anote os números de todos num papel antes da sessão.
 - Se alguém falhou sem saber que havia um teste, não diga nada. Espere aparecer na história.
 - Peça uma rolagem coberta **sem motivo** de vez em quando.
+- **Entre jogadores, os dois lados rolam em segredo.** Você conta o resultado só a quem tentou perceber. Quem foi mal ouve "você não notou nada".
+- **Uma vez por cena:** depois que alguém tenta ler uma pessoa, ninguém mais tenta até a próxima cena.
+
+### Com muitos jogadores
+
+Com 10 ou 12 pessoas fazendo coisas novas ao mesmo tempo, você não vai conseguir guardar todos os segredos. Alguma coisa vai escapar: um jogador vê a reação de outro, alguém deduz quem rolou, uma conversa vaza na chamada.
+
+- **Tudo bem.** O jogador pode saber de algo que o personagem não sabe. O combinado "o que você viu como jogador, o seu personagem não sabe" segura a maior parte.
+- **Brinque com isso.** Um segredo que quase escapou rende tensão. Um jogador que sabe demais e precisa fingir que não sabe rende cena.
+- **Simplifique quando apertar.** Agrupe rolagens: peça que todos os presentes rolem coberto de uma vez e responda em mensagens curtas. No Foundry, a Disputa em segredo faz a conta por você.
+- **Guarde o esforço para o que importa.** Proteja com cuidado só o que decide o caso: quem matou, onde e como. O resto pode ser mais solto.
 
 ## Quando olharem para você esperando algo
 
@@ -68,7 +79,7 @@ Escolha um:
 - Faça alguém do elenco pedir ajuda.
 - Revele uma verdade incômoda.
 - Use a Fachada, o Segredo ou o Sonho de alguém e ofereça uma **complicação**.
-- Role um evento em [Eventos e desafios](20-eventos.md).
+- Role um evento em [Eventos e desafios](21-eventos.md).
 
 ## Usar o Desespero e a Esperança
 

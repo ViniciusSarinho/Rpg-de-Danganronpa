@@ -78,22 +78,22 @@ const lista = (livro, arquivo) => livro.find(c => c.arquivo === arquivo).md.spli
 const minuscula = t => t[0].toLowerCase() + t.slice(1);
 
 const conteudo = livro => ({
-  dons: tabela(livro, "09-dons.md", "Dom", "Quando", "Efeito").map(([nome, gatilho, descricao, melhoria]) => ({ nome, gatilho, descricao, melhoria })),
-  presentes: tabela(livro, "21-loja.md", "d20", "Presente", "Tipo").map(([, nome, tipo, uso]) => ({ nome, tipo, uso })),
-  loja: tabela(livro, "21-loja.md", "Item", "Preço").map(([nome, preco, uso]) => ({ nome, preco: Number(preco), uso })),
-  precos: tabela(livro, "11-rolar.md", "d6", "Procurar ou analisar").map(([, procurar, conversar, corpo]) => ({ procurar, conversar, corpo })),
-  eventos: tabela(livro, "20-eventos.md", "d20", "Evento").map(([, nome, texto, desafio, premio]) => ({ nome, texto, desafio, premio })),
-  surpresas: tabela(livro, "24-noite.md", "d12", "O que acontece").map(([, texto, serve, rende]) => `${texto}. ${serve}: ${minuscula(rende)}.`),
+  dons: tabela(livro, "10-dons.md", "Dom", "Quando", "Efeito").map(([nome, gatilho, descricao, melhoria]) => ({ nome, gatilho, descricao, melhoria })),
+  presentes: tabela(livro, "22-loja.md", "d20", "Presente", "Tipo").map(([, nome, tipo, uso]) => ({ nome, tipo, uso })),
+  loja: tabela(livro, "22-loja.md", "Item", "Preço").map(([nome, preco, uso]) => ({ nome, preco: Number(preco), uso })),
+  precos: tabela(livro, "12-rolar.md", "d6", "Procurar ou analisar").map(([, procurar, conversar, corpo]) => ({ procurar, conversar, corpo })),
+  eventos: tabela(livro, "21-eventos.md", "d20", "Evento").map(([, nome, texto, desafio, premio]) => ({ nome, texto, desafio, premio })),
+  surpresas: tabela(livro, "25-noite.md", "d12", "O que acontece").map(([, texto, serve, rende]) => `${texto}. ${serve}: ${minuscula(rende)}.`),
   aleatorias: tabela(livro, "34-montar-caso.md", "d12", "O que ficou").map(([, ficou, entrega]) => ({ ficou, entrega })),
   motivos: tabela(livro, "33-motivos.md", "d12", "Motivo").map(([, m, quem]) => `${m}. Dói mais em: ${minuscula(quem)}.`),
   monokuma: tabela(livro, "32-monokuma.md", "d12", "Ele...").map(l => `Monokuma ${minuscula(l[1])}.`),
-  perguntas: lista(livro, "23-perguntas.md")
+  perguntas: lista(livro, "24-perguntas.md")
 });
 
 function montarSumario(livro) {
   const L = ["# Sumário", "", "> Todos os capítulos, na ordem em que você vai precisar deles.", "",
-    "**Primeira vez?** Leia as três páginas de **Comece aqui** e depois a parte **Seu personagem**. Só isso já basta para jogar a primeira sessão.", "",
-    "**O livro tem duas metades.** Tudo até os Monokubs é de quem joga. O **Livro do narrador** é só de quem conduz.", ""];
+    "**Primeira vez?** Leia as quatro páginas de **Comece aqui** e depois a parte **Seu personagem**. Só isso já basta para jogar a primeira sessão.", "",
+    "**O livro tem duas metades.** Tudo até o Depois do voto é de quem joga, e a Consulta também. O **Livro do narrador** é só de quem conduz.", ""];
   for (const [i, c] of livro.entries()) {
     if (c.parte) L.push(...(i ? [""] : []), `## ${c.parte}`, "", "| Capítulo | O que tem |", "| --- | --- |");
     L.push(`| [${c.titulo}](${c.arquivo}) | ${c.resumo} |`);

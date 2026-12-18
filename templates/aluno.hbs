@@ -155,6 +155,23 @@
     <section class="tab {{ativa.diario}}" data-group="principal" data-tab="diario">
       <textarea class="us-diario" name="system.diario" aria-label="Diário" placeholder="Suspeitas, horários, quem estava onde, o que ainda dói.">{{s.diario}}</textarea>
     </section>
+    <section class="tab {{ativa.visual}}" data-group="principal" data-tab="visual">
+      <p class="us-nota">Como o personagem aparece no <strong>Palco</strong> (Shift+L). Um retrato por expressão, de corpo inteiro ou da cintura para cima, com fundo transparente (PNG ou WebP). Use arte de vocês: desenho próprio, avatar feito num criador de personagens ou foto editada.</p>
+      <div class="us-tres dois">
+        <label><span>Cor da placa do nome</span><input type="color" name="system.visual.cor" value="{{s.visual.cor}}"></label>
+        <label><span>Altura no Palco (%)</span><input type="number" name="system.visual.altura" value="{{s.visual.altura}}" min="40" max="160" step="5"></label>
+      </div>
+      <h3>Expressões {{#if editavel}}<button type="button" class="us-mini" data-action="novoRetrato">Nova</button>{{/if}}</h3>
+      <ul class="us-retratos">
+        {{#each retratos}}<li>
+          <button type="button" class="us-retrato-mini" data-action="escolherRetrato" data-i="{{i}}" aria-label="Escolher imagem">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-image"></i>{{/if}}</button>
+          <input type="text" name="system.visual.retratos.{{i}}.nome" value="{{nome}}" placeholder="normal, feliz, brava, chorando..." aria-label="Nome da expressão">
+          <input type="hidden" name="system.visual.retratos.{{i}}.img" value="{{img}}">
+          {{#if ../editavel}}<button type="button" class="us-mini" data-action="apagarRetrato" data-i="{{i}}" aria-label="Apagar expressão"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        </li>{{else}}<li class="us-vazio">Sem expressões, o Palco usa a imagem da ficha.</li>{{/each}}
+      </ul>
+      <p class="us-nota">Sugestão de expressões: normal, feliz, brava, triste, surpresa, pensativa, assustada e uma de “virada”, para a hora em que o personagem muda de tom.</p>
+    </section>
     {{#unless s.vivo}}
     <section class="tab {{ativa.monokub}}" data-group="principal" data-tab="monokub">
       <label class="us-linha"><span>Filhote</span><select name="system.monokub.qual"><option value="">Escolha um Monokub</option>{{#each kubs}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>

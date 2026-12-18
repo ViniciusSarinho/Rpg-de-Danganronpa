@@ -8,6 +8,13 @@ const sim = (initial = false) => new f.BooleanField({ initial });
 const escolha = (mapa, initial = "") => new f.StringField({ required: true, blank: initial === "", initial, choices: Object.keys(mapa) });
 const mapa = (chaves, campo) => new f.SchemaField(Object.fromEntries(Object.keys(chaves).map(k => [k, campo(k)])));
 const trilha = (initial, max) => new f.SchemaField({ value: inteiro(initial, 0, max), max: inteiro(max, 0) });
+const numero = (initial, min, max) => new f.NumberField({ required: true, nullable: false, initial, min, max });
+/** Como a pessoa aparece no Palco: um retrato por expressão e a cor da placa com o nome. */
+const visual = () => new f.SchemaField({
+  retratos: new f.ArrayField(new f.SchemaField({ nome: texto(), img: texto() })),
+  cor: new f.StringField({ required: true, blank: false, initial: "#c4115f" }),
+  altura: inteiro(100, 40, 160)
+});
 
 export class Aluno extends foundry.abstract.TypeDataModel {
   static defineSchema() {
@@ -43,7 +50,8 @@ export class Aluno extends foundry.abstract.TypeDataModel {
         nome: texto(), cor: new f.StringField({ required: true, blank: false, initial: "#6a3fa0" }), mania: texto(), defeito: texto(), travessura: texto(), ajuda: texto(),
         custo: inteiro(1, 1, 2), heranca: texto(), comando: texto()
       }),
-      pronomes: texto(), voz: texto(), diario: texto()
+      pronomes: texto(), voz: texto(), diario: texto(),
+      visual: visual()
     };
   }
 
@@ -80,7 +88,12 @@ export class Local extends foundry.abstract.TypeDataModel {
     return {
       conceito: texto(), visao: texto(), som: texto(), cheiro: texto(), tato: texto(), paladar: texto(), rotina: texto(),
       acesso: new f.StringField({ required: true, initial: "aberto", choices: ["aberto", "noturno", "trancado", "oculto"] }),
-      gancho: texto(), conforto: texto(), funcionamento: texto(), perigo: texto(), segredo: texto(), mudanca: texto()
+      gancho: texto(), conforto: texto(), funcionamento: texto(), perigo: texto(), segredo: texto(), mudanca: texto(),
+      // Pontos clicáveis do Palco, em porcentagem da imagem. O texto e a pista ficam só aqui, com o narrador.
+      pontos: new f.ArrayField(new f.SchemaField({
+        id: texto(), nome: texto(), x: numero(40, 0, 100), y: numero(40, 0, 100), w: numero(10, 1, 100), h: numero(10, 1, 100),
+        tipo: new f.StringField({ required: true, initial: "olhar", choices: ["olhar", "moeda", "pista"] }), texto: texto(), prova: texto(), direto: sim(), achado: sim(), quem: texto()
+      }))
     };
   }
 }

@@ -13,7 +13,7 @@
     {{#if turma.length}}<table class="us-tabela"><thead><tr><th>Personagem</th><th>Vida</th><th title="10 + Percepção">Atenção</th><th title="10 + Ler Pessoas">Instinto</th><th>Mov.</th><th title="Esperança">Esp.</th><th title="Desespero">Des.</th><th title="Vezes em que foi o centro de uma cena hoje">Holofote</th></tr></thead>
       <tbody>{{#each turma}}<tr><td><strong>{{nome}}</strong>{{#if condicoes}}<br><small>{{condicoes}}</small>{{/if}}</td><td>{{vida}}</td><td>{{atencao}}</td><td>{{instinto}}</td><td>{{movimento}} m</td><td>{{esperanca}}</td><td>{{desespero}}</td><td class="us-holofote"><button type="button" class="us-mini" data-action="holofote" data-id="{{id}}" data-muda="-1" aria-label="Tirar ponto de {{nome}}">-</button><b>{{holofote}}</b><button type="button" class="us-mini" data-action="holofote" data-id="{{id}}" data-muda="1" aria-label="Dar ponto a {{nome}}">+</button></td></tr>{{/each}}</tbody></table>
     <p class="us-nota">A próxima cena é de quem tem menos pontos de holofote. Atenção e Instinto são para você usar em silêncio.</p>{{else}}<p class="us-vazio">Nenhum aluno vivo.</p>{{/if}}
-    <div class="us-barra"><button type="button" data-action="novaSessao">Nova sessão</button><button type="button" data-action="proximoCapitulo">Próximo capítulo</button></div>{{/if}}
+    <div class="us-barra"><button type="button" data-action="novaCena" title="Libera ler de novo quem já foi lido">Nova cena</button><button type="button" data-action="novaSessao">Nova sessão</button><button type="button" data-action="proximoCapitulo">Próximo capítulo</button></div>{{/if}}
   {{/if}}
   {{#if investigacao}}
     {{#if mostraArquivo}}
@@ -52,7 +52,7 @@
     <ul class="us-lista">{{#each e.provas}}<li><img src="{{img}}" alt=""><div><strong>{{nome}}</strong> <em>por {{por}}{{#unless completa}} · incompleta{{/unless}}</em><p>{{descricao}}</p></div></li>{{/each}}</ul>{{/if}}
     <h3>Votação</h3>
     {{#if aberta}}
-      <p class="us-nota">{{votaram}} de {{eleitores}} votaram. Os votos aparecem juntos quando o narrador encerrar.</p>
+      <p class="us-nota">{{votaram}} de {{eleitores}} votaram. Os votos aparecem juntos quando o narrador encerrar. Dois crimes na mesma noite? Votem só em quem matou primeiro.</p>
       {{#each urnas}}<label class="us-linha us-urna"><span>{{nome}} vota em</span><select data-eleitor="{{id}}"><option value="">Escolha</option>{{#each alvos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>{{/each}}
     {{else}}{{#if revelada}}
       <ul class="us-votos">{{#each resultado}}<li><strong>{{n}}</strong> {{nome}}</li>{{else}}<li>Ninguém votou.</li>{{/each}}</ul>

@@ -84,15 +84,15 @@ Dois crimes na mesma noite, com dois culpados. É mais difícil para todos. Use 
 
 ### No julgamento
 
-Debatam um caso inteiro, rebobinem, e só então passem ao outro. A turma vota **uma vez para cada caso**.
+**Vale a regra do primeiro caso**, que está também no livro do jogador: a turma vota **só no culpado do crime cometido primeiro**, pela hora real da morte. Avise isso antes do julgamento, pela boca do Monokuma.
 
 | Resultado | O que acontece |
 | --- | --- |
-| **Acertou os dois** | Os dois culpados são castigados |
-| **Acertou um** | O descoberto é castigado. O outro escapa e recebe o prêmio. A turma ganha 1 de Desespero, não 3 |
-| **Errou os dois** | O preço normal da turma, uma vez só. Os dois escapam |
+| **Acertou o primeiro culpado** | Ele é castigado. O segundo culpado **continua no grupo** e segue jogando, com o crime nas costas |
+| **Errou** | O preço normal de errar. O primeiro culpado escapa com o prêmio. O segundo continua no grupo |
 
-**Se a sua mesa quiser a versão mais dura,** só vale o corpo descoberto **primeiro**. O segundo culpado não pode se formar, e Monokuma avisa isso no meio do julgamento. Combine antes.
+- **O segundo crime não some.** As pistas dele ficam no mundo. A turma pode descobrir o segundo culpado depois, sem votação, e isso rende ótimas cenas: perdoar, esconder, vigiar.
+- **Os jogadores debatem os dois corpos.** Só a hora decide qual voto vale. Deixe pistas claras da ordem das mortes.
 
 ### Para os dois culpados
 

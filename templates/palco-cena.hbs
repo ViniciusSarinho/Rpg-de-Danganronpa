@@ -1,0 +1,22 @@
+<div class="us-palco-moldura">
+  <div class="us-palco-cena {{#if explorar}}explorar{{/if}} {{#if editando}}editando{{/if}}">
+    {{#if e.fundo}}<img class="us-palco-fundo" src="{{e.fundo}}" alt="">{{else}}<div class="us-palco-fundo vazio"></div>{{/if}}
+    <div class="us-palco-trama" aria-hidden="true"></div>
+    {{#if e.lugar}}<div class="us-palco-lugar"><span>{{e.lugar}}</span></div>{{/if}}
+    {{#if explorar}}<div class="us-palco-modo"><i class="fa-solid fa-magnifying-glass"></i> Exploração</div>{{/if}}
+    {{#each elenco}}
+    <figure class="us-retrato-palco {{#if novo}}entra entra-{{lado}}{{/if}} {{#if falando}}falando{{/if}}" data-id="{{id}}" style="--x: {{x}}%; --altura: {{altura}}">
+      <img src="{{img}}" alt="{{nome}}"><figcaption>{{nome}}</figcaption>
+    </figure>
+    {{/each}}
+    {{#each pontos}}
+    <button type="button" class="us-ponto-palco {{#if achado}}achado{{/if}} {{#unless visivel}}oculto{{/unless}}" data-action="ponto" data-id="{{id}}" style="left: {{x}}%; top: {{y}}%; width: {{w}}%; height: {{h}}%" aria-label="Examinar {{nome}}"><span>{{nome}}</span></button>
+    {{/each}}
+    {{#if vazio}}<div class="us-palco-dica">{{#if narra}}Escolha um fundo, ponha alguém em cena ou use “Levar ao Palco” na ficha de um Local.{{else}}O narrador ainda está montando a cena.{{/if}}</div>{{/if}}
+    <div class="us-palco-caixa" data-action="caixa" role="log" aria-live="polite" {{#unless fala}}hidden{{/unless}}>
+      <div class="us-palco-nome"></div>
+      <p class="us-palco-texto"></p>
+      <i class="us-palco-seta fa-solid fa-caret-down" aria-hidden="true"></i>
+    </div>
+  </div>
+</div>

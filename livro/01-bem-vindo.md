@@ -20,10 +20,11 @@ Ninguém vence o jogo. Ele é bom quando a mesa quer saber o que acontece depois
 Uma conversa de jogo é assim:
 
 - **Narrador:** A porta da cozinha está entreaberta. Faltam uma faca e metade do bolo.
-- **Jogadora da Lia:** Eu pergunto alto: "Quem veio aqui de noite?" e olho para o rosto de cada um.
-- **Narrador:** Você quer notar quem reage? Role um dado de 20 lados e some seu bônus de Ler Pessoas, que é +5.
-- **Jogadora da Lia:** Saiu 10 no dado. Com +5, dá 15.
-- **Narrador:** Precisava de 12. Você consegue. Téo olha para o bolo. Davi olha para o lugar da faca.
+- **Jogadora da Lia:** Eu pergunto alto: "Quem veio aqui de noite?" e olho para o rosto de cada um. Quero ver se alguém fica nervoso.
+- **Narrador:** Isso é com as pessoas, então é em segredo. Lia rola um dado de 20 lados e soma Ler Pessoas, mas só eu vejo. Quem estava na cozinha também rola em segredo.
+- **Narrador, só para a jogadora da Lia:** Téo olha para o bolo. Davi olha para o lugar da faca.
+
+Se o dado da Lia tivesse sido ruim, ela ouviria só: "Você não notou nada." Ninguém mais na mesa sabe o que ela viu, nem se viu alguma coisa. Rolagens contra outra pessoa são assim. Rolagens contra o cenário, como abrir uma porta, podem ser feitas às claras.
 
 ## Do que vocês precisam
 
@@ -36,18 +37,18 @@ Uma conversa de jogo é assim:
 | Fichas | Uma por jogador. No Foundry ela já vem pronta |
 | Tempo | Sessões de 3 a 4 horas. Cada capítulo usa 2 ou 3, mais cenas curtas entre elas |
 
-Todos os personagens têm 18 anos ou mais. A turma acabou de se formar ou entrou num curso para Ultimates.
+Nos jogos, os alunos têm de 16 a 18 anos. A sua mesa escolhe a idade e o cenário. Nunca viu a série? Leia antes [A Academia e os Ultimates](02-academia.md).
 
 ## Como este livro está dividido
 
 | Parte | Quem lê | O que tem |
 | --- | --- | --- |
-| **Comece aqui** | Todos | O básico: como se joga e como é um capítulo |
+| **Comece aqui** | Todos | O cenário, os Ultimates, como se joga e como é um capítulo |
 | **Seu personagem** | Todos | Tudo o que vai na ficha, na ordem em que você preenche |
 | **Regras** | Todos | Dados, Esperança, Desespero, Vida e movimento |
 | **Vida Cotidiana** | Todos | Cenas, segredos, eventos, loja e evolução |
-| **Vida Mortal** | Todos | Noite, assassinato, investigação, julgamento e Monokubs |
-| **Livro do narrador** | Só o narrador | Como conduzir, montar crimes e resolver casos difíceis |
+| **Vida Mortal** | Todos | Noite, assassinato, investigação, julgamento e voto |
+| **Livro do narrador** | Só o narrador | Como conduzir, montar crimes, resolver casos difíceis e o que fazer quando alguém morre |
 | **Consulta** | Todos | Resumo das regras, glossário e dúvidas |
 
 Quem só joga pode parar antes do Livro do narrador. Ele não tem segredos da sua campanha, mas mostra como os crimes são montados por dentro.

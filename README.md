@@ -4,7 +4,7 @@ Sistema para Foundry VTT (v12 e v13): RPG de mesa em d20, gratuito, sobre interp
 
 Projeto de fãs, sem ligação com a Spike Chunsoft. Danganronpa, Monokuma e os Monokubs pertencem aos seus donos. O repositório não traz imagens nem textos dos jogos.
 
-**Situação:** versão 0.3.0, para testes. Ainda não foi jogada numa mesa.
+**Situação:** versão 0.4.0, para testes. Ainda não foi jogada numa mesa.
 
 ## Ler o livro
 
@@ -18,7 +18,9 @@ Na tela inicial, abra **Game Systems**, clique em **Install System** e cole em *
 https://github.com/ViniciusSarinho/Rpg-de-Danganronpa/releases/latest/download/system.json
 ```
 
-Depois crie um mundo com o sistema **Danganronpa RPG** e aceite criar o livro, os dons e as tabelas. Shift+J abre o Painel do Jogo da Matança.
+Depois crie um mundo com o sistema **Danganronpa RPG** e aceite criar o livro, os dons e as tabelas. Shift+J abre o Painel do Jogo da Matança. Shift+L abre o **Palco**, a cena como light novel.
+
+**Quem usou a versão 0.3:** o mundo continua funcionando. Para ler o livro novo (capítulos renumerados, Monokubs na parte do narrador), apague o diário e as tabelas e importe de novo pela aba Narrador do Painel.
 
 **Quem usou a versão 0.2:** o mundo continua funcionando. O atributo Força vira Resiliência sozinho, e todos começam com a Vida cheia. Para ler as regras novas, apague o diário e as tabelas do mundo e importe de novo pela aba Narrador do Painel.
 
@@ -32,13 +34,15 @@ Depois crie um mundo com o sistema **Danganronpa RPG** e aceite criar o livro, o
 4. Perder Vida, ficar Ferido, chegar a 0, acordar e receber primeiros socorros.
 5. Comprar na loja, usar a Máquina MonoMono e dar um presente.
 6. Enviar o Cartão da Noite e ler todos na aba Narrador.
-7. Fazer uma disputa em segredo: ler alguém, interrogar e insistir num pedido.
+7. Fazer uma disputa em segredo: ler alguém, interrogar e insistir num pedido. Na leitura, só quem lê recebe o resultado, e a mesma pessoa não pode ser lida de novo até **Nova cena**.
 8. Ganhar e aliviar Desespero. Chegar a 10 e ver o Colapso.
 9. Fazer um Plano, rolar os pilares e criar as pistas do caso.
 10. Gerar um ambiente, pôr uma pista nele e entregar a alguém, incompleta e depois completa.
 11. Com duas pessoas conectadas: iniciativa, levantar a mão, cortar com prova, duelo e votação.
 12. Entrar como jogador: o Segredo dos outros, o tipo das pistas, a fase escondida e o Arquivo não publicado não podem aparecer.
 13. Desmarcar **Vivo**, criar um Monokub próprio e chamar o Exisal.
+14. Pôr retratos na aba **Visual**, abrir o **Palco** para todos e falar por ele: expressões, grito, pensamento, roteiro com clique na caixa.
+15. Levar um Local ao Palco, criar pontos com **Editar pontos** e clicar como jogador: olhar, Monokuma escondido e pista.
 
 Achou um erro? Abra uma *issue* com a versão do Foundry, o que você fez e o texto vermelho do console (F12).
 

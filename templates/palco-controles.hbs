@@ -1,0 +1,48 @@
+<div class="us-palco-controles">
+  <div class="us-palco-falar">
+    {{#if falantes.length}}
+    <select name="quem" aria-label="Quem fala">{{#if narra}}<option value="" data-expressoes="[]">Narração</option>{{/if}}{{#each falantes}}<option value="{{id}}" data-expressoes="{{expressoes}}" {{#if (eq id ../eu)}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+    <select name="expressao" aria-label="Expressão"></select>
+    <select name="efeito" aria-label="Efeito">{{#each efeitos}}<option value="{{id}}">{{nome}}</option>{{/each}}</select>
+    <textarea name="texto" rows="1" placeholder="Fale em personagem. Enter envia, Shift+Enter pula linha." aria-label="Fala"></textarea>
+    <button type="button" data-action="falar" class="us-forte"><i class="fa-solid fa-comment"></i> Falar</button>
+    {{else}}{{#if narra}}{{else}}<p class="us-nota">Você ainda não tem um aluno vivo para falar no Palco.</p>{{/if}}{{/if}}
+    <button type="button" class="us-mini" data-action="historico" title="As últimas falas"><i class="fa-solid fa-clock-rotate-left"></i></button>
+    <button type="button" class="us-mini" data-action="telaCheia" title="Tela cheia"><i class="fa-solid fa-expand"></i></button>
+  </div>
+  {{#if narra}}
+  <details class="us-palco-narrador" open>
+    <summary>Narrador {{#if e.aberto}}<em>aberto para todos</em>{{else}}<em>só você vê</em>{{/if}}</summary>
+    <div class="us-barra">
+      <button type="button" data-action="abrirTodos" class="{{#if e.aberto}}ativa{{/if}}"><i class="fa-solid fa-tower-broadcast"></i> {{#if e.aberto}}Fechar para todos{{else}}Abrir para todos{{/if}}</button>
+      <button type="button" data-action="fundo"><i class="fa-solid fa-image"></i> Fundo</button>
+      <label class="us-linha"><span>Lugar</span><input type="text" name="lugar" value="{{e.lugar}}" placeholder="Refeitório"></label>
+      <button type="button" data-action="modo" data-modo="conversa" class="{{#if (eq e.modo 'conversa')}}ativa{{/if}}">Conversa</button>
+      <button type="button" data-action="modo" data-modo="exploracao" class="{{#if (eq e.modo 'exploracao')}}ativa{{/if}}">Exploração</button>
+    </div>
+    <div class="us-barra">
+      <span class="us-nota">Pontos{{#if local}} de <strong>{{local}}</strong>{{/if}}: {{e.pontos.length}}</span>
+      <button type="button" class="us-mini {{#if e.mostrarPontos}}ativa{{/if}}" data-action="mostrarPontos" title="Contorno nos pontos, para quem está começando">Mostrar contornos</button>
+      <button type="button" class="us-mini {{#if editando}}ativa{{/if}}" data-action="editarPontos">{{#if editando}}Terminar edição{{else}}Editar pontos{{/if}}</button>
+      {{#if editando}}<span class="us-nota">Arraste sobre o fundo para criar. Clique num ponto para mudar ou apagar.</span>{{/if}}
+    </div>
+    <div class="us-palco-elenco">
+      <ul class="us-lista">{{#each elenco}}<li><div><strong>{{nome}}</strong></div>
+        <select data-elenco="lugar" data-id="{{id}}" aria-label="Lugar de {{nome}}">{{#each lugares}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+        <select data-elenco="expressao" data-id="{{id}}" aria-label="Expressão de {{nome}}"><option value="">Padrão</option>{{#each expressoes}}<option value="{{nome}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select>
+        <button type="button" class="us-mini" data-action="sair" data-id="{{id}}" aria-label="Tirar {{nome}} de cena"><i class="fa-solid fa-xmark"></i></button></li>
+      {{else}}<li class="us-vazio">Ninguém em cena. Quem falar entra sozinho.</li>{{/each}}</ul>
+      <div class="us-barra"><select name="novo" aria-label="Pôr em cena">{{#each fora}}<option value="{{id}}">{{nome}}</option>{{/each}}</select>
+        <button type="button" data-action="entrar"><i class="fa-solid fa-user-plus"></i> Pôr em cena</button>
+        <button type="button" class="us-mini" data-action="esvaziar">Tirar todos</button></div>
+    </div>
+    <div class="us-barra us-palco-roteiro">
+      <button type="button" data-action="roteiro"><i class="fa-solid fa-scroll"></i> Roteiro</button>
+      {{#if roteiro.total}}<button type="button" class="us-mini" data-action="voltar" aria-label="Voltar uma linha"><i class="fa-solid fa-backward-step"></i></button>
+      <button type="button" class="us-forte" data-action="avancar"><i class="fa-solid fa-play"></i> Próxima ({{roteiro.passo}}/{{roteiro.total}})</button>
+      {{#if roteiro.proxima}}<span class="us-nota">A seguir: {{roteiro.proxima}}</span>{{else}}<span class="us-nota">Fim do roteiro.</span>{{/if}}
+      {{else}}<span class="us-nota">Escreva falas prontas e avance com um clique na caixa.</span>{{/if}}
+    </div>
+  </details>
+  {{/if}}
+</div>

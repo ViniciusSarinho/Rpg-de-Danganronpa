@@ -56,6 +56,7 @@ export const mesa = {
     if (acao === "exisal") return chamarExisal(ator);
     if (!ator.system.vivo) return;
     if (acao === "dar") return darPresente(ator, ator.items.get(dados.item), game.actors.get(dados.alvo));
+    if (acao === "ponto") return game.danganronpa.palco.clicou(ator, String(dados.ponto ?? ""));
     if (acao === "recibo") return avisar("Recibo da loja", `${ator.name} comprou: ${texto(dados.item)}.`, { para: narradores() });
     const id = ator.id;
 
@@ -193,7 +194,8 @@ async function disputar() {
   if (!r) return;
   const defende = game.actors.get(r.defende), ataca = game.actors.get(r.ataca);
   if (defende === ataca) return ui.notifications.warn("Escolha duas pessoas diferentes.");
-  const insiste = r.tipo === "insistir";
+  const insiste = r.tipo === "insistir", le = r.tipo === "ler";
+  if (le && mesa.estado.lidos.includes(defende.id)) return ui.notifications.warn(`Alguém já tentou ler ${defende.name} nesta cena. Só na próxima cena. Quando a cena mudar, use “Nova cena” na aba Capítulo ou troque o lugar no Palco.`);
   if (insiste && !r.gratis) {
     if (ataca.system.esperanca.value < 1) return ui.notifications.warn(`${ataca.name} não tem Esperança para insistir.`);
     await mudarEsperanca(ataca, -1);
@@ -201,6 +203,7 @@ async function disputar() {
   const d = await rolarSimples(defende, r.comDefesa, r.extraDefende);
   const a = await rolarSimples(ataca, r.comAtaque, r.extraAtaca);
   const fim = disputaCoberta(d.total, a.total);
+  if (le) await mesa.mudar(e => { if (!e.lidos.includes(defende.id)) e.lidos.push(defende.id); });
   await avisar("Disputa (só o narrador vê)", `${defende.name}, com ${PERICIAS[r.comDefesa].nome}: ${d.total}. ${ataca.name}, com ${PERICIAS[r.comAtaque].nome}: ${a.total}.`, { para: narradores() });
 
   if (insiste) {
@@ -218,7 +221,12 @@ async function disputar() {
     leve: `Algo não encaixa. ${defende.name} mostra um sinal: uma pausa, um olhar. Pode ser mentira ou nervosismo.`,
     forte: `Algo não encaixa, e ${ataca.name} sabe onde.`
   }[fim];
-  if (r.tipo === "ler") return avisar(`${ataca.name} lê ${defende.name}`, `${frase}${fim === "forte" ? " Pergunte: “De que parte você quer fugir?” A resposta é verdadeira." : ""}`, { para: donosDe(ataca, defende) });
+  // Só quem tentou ler fica sabendo. Quem vai mal não percebe nada, nem que havia algo.
+  if (le) {
+    const lido = { defesa: "Você não notou nada.", leve: frase, forte: `${frase} Pergunte: “De que parte você quer fugir?” A resposta é verdadeira.` }[fim];
+    if (fim === "forte") await avisar("Você foi lido", `${ataca.name} percebeu onde a sua história falha e vai perguntar de que parte você quer fugir. Responda a verdade.`, { para: donosDe(defende) });
+    return avisar(`${ataca.name} observa ${defende.name}`, lido, { para: donosDe(ataca) });
+  }
   if (fim !== "defesa") await defende.update({ "system.condicoes.suspeito": true });
   const efeito = {
     defesa: `${ataca.name} acredita, até surgir uma prova contra.`,
@@ -259,9 +267,11 @@ const SO_NARRADOR = {
   fase(alvo) { return mudarFase(alvo.dataset.fase); },
   verdade(alvo) { const n = Number(alvo.dataset.n); return mesa.mudar(e => { e.verdades = e.verdades === n ? n - 1 : n; }); },
   proximoCapitulo,
+  /** Uma cena nova: quem já foi lido pode ser lido outra vez. */
+  novaCena() { return mesa.mudar(e => { e.lidos = []; }); },
   async novaSessao() {
     for (const a of alunos()) if (a.system.cenas || a.system.complicacoes) await a.update({ "system.cenas": 0, "system.complicacoes": 0 });
-    await mesa.mudar(e => { Object.assign(e, { tensao: LIMITES.tensaoInicial, holofote: {} }); });
+    await mesa.mudar(e => { Object.assign(e, { tensao: LIMITES.tensaoInicial, holofote: {}, lidos: [] }); });
     ui.notifications.info("Nova sessão: Tensão em 2, holofote zerado, e cada pessoa pode ganhar Esperança com cenas e complicações outra vez.");
   },
   acao(alvo) {
@@ -276,7 +286,8 @@ const SO_NARRADOR = {
   },
   /** A ordem das cenas da Noite é sorteada, para ninguém adivinhar qual foi a do crime. */
   ordemDaNoite() {
-    const ids = vivos().filter(deJogador).map(a => a.id);
+    // Quem marcou "Sem cena" não entra na fila.
+    const ids = vivos().filter(a => deJogador(a) && a.system.noite.caixa !== "sem").map(a => a.id);
     for (let i = ids.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [ids[i], ids[j]] = [ids[j], ids[i]];

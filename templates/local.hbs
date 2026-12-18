@@ -4,6 +4,7 @@
     <div class="us-identidade">
       <input class="us-nome" type="text" name="name" value="{{doc.name}}" aria-label="Nome do local">
       <textarea name="system.conceito" rows="2" placeholder="O lugar em uma frase, com uma coisa errada" aria-label="Conceito">{{s.conceito}}</textarea>
+      {{#if narra}}<div class="us-barra"><button type="button" data-action="levarAoPalco"><i class="fa-solid fa-masks-theater"></i> Levar ao Palco</button><span class="us-nota">A imagem vira o fundo e os pontos clicáveis ficam ativos.</span></div>{{/if}}
       <label class="us-linha"><span>Acesso</span><select name="system.acesso">{{#each acessos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
     </div>
   </header>

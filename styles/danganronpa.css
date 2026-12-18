@@ -20,11 +20,11 @@
 .danganronpa-rpg .window-content :is(input, textarea)::placeholder { color: #6c6673; }
 .danganronpa-rpg .window-content :is(input, textarea, select, button, a):focus-visible { outline: 3px solid var(--us-rosa); outline-offset: 1px; }
 .danganronpa-rpg .window-content textarea { resize: vertical; min-height: 0; line-height: 1.4; width: 100%; box-sizing: border-box; }
-.danganronpa-rpg .window-content button:not(.us-ponto, .us-retrato, .us-pericia), .us-cartao button {
+.danganronpa-rpg .window-content button:not(.us-ponto, .us-retrato, .us-pericia, .us-ponto-palco), .us-cartao button {
   background: var(--us-folha); color: var(--us-tinta); border: 1px solid var(--us-quadro); border-radius: 3px;
   width: auto; height: auto; min-height: 28px; padding: 4px 10px; font-size: 13px; line-height: 1.3; cursor: pointer; box-shadow: none;
 }
-.danganronpa-rpg .window-content button:not(.us-ponto, .us-retrato, .us-pericia, :disabled):hover, .us-cartao button:hover { background: var(--us-quadro); color: #fff; }
+.danganronpa-rpg .window-content button:not(.us-ponto, .us-retrato, .us-pericia, .us-ponto-palco, :disabled):hover, .us-cartao button:hover { background: var(--us-quadro); color: #fff; }
 .danganronpa-rpg .window-content button.us-mini { min-height: 24px; padding: 2px 8px; font-size: 12px; flex: none; }
 .danganronpa-rpg .window-content a { color: var(--us-tinta); font-weight: 600; cursor: pointer; }
 .danganronpa-rpg .window-content h3 {
@@ -213,3 +213,104 @@
 .us-cartao.falha .us-total { color: var(--us-rosa); }
 .us-cartao ul.us-partes { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; padding: 0; font-size: 12.5px; color: var(--us-suave); }
 .us-efeito { font-weight: 700; }
+
+/* ===== Estilo da série, em traços próprios =====
+   Pop e sombrio ao mesmo tempo: preto, branco e rosa-choque, formas inclinadas, contorno grosso e retícula de mangá.
+   Detalhes no capítulo "O visual" do livro. */
+.danganronpa-rpg { --us-amarelo: #ffd23f; --us-laranja: #ff8a1f; --us-azul: #2f8cff; --us-inclina: -12deg;
+  --us-reticula: radial-gradient(circle, rgba(0,0,0,.16) 1.1px, transparent 1.3px) 0 0 / 7px 7px; }
+.us-aluno .us-topo, .us-local .us-topo { position: relative; padding: 10px 12px; margin: -14px -14px 0; color: var(--us-tinta);
+  background: linear-gradient(105deg, transparent 0 62%, var(--us-rosa) 62% 64%, var(--us-quadro) 64% 100%), var(--us-reticula), var(--us-folha); border-bottom: 3px solid var(--us-quadro); }
+.us-aluno .us-topo .us-identidade, .us-local .us-topo .us-identidade { background: rgba(255,255,255,.94); padding: 8px 10px; border: 2px solid var(--us-quadro); box-shadow: 4px 4px 0 var(--us-quadro); }
+.danganronpa-rpg .window-content nav.us-abas a { transform: skewX(var(--us-inclina)); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; font-size: 12.5px; border: 2px solid transparent; }
+.danganronpa-rpg .window-content nav.us-abas a.active { box-shadow: 3px 0 0 var(--us-rosa); }
+.danganronpa-rpg .window-content h3 { text-transform: uppercase; letter-spacing: .03em; border-bottom-width: 3px; }
+.danganronpa-rpg .window-content h3::before { content: ""; width: 10px; height: 14px; background: var(--us-rosa); transform: skewX(var(--us-inclina)); flex: none; }
+.us-cartao { border-left: 5px solid var(--us-rosa); }
+.us-cartao.falha { background: linear-gradient(var(--us-folha), var(--us-folha)) padding-box, var(--us-reticula); }
+
+/* Retratos da aba Visual */
+.danganronpa-rpg .window-content ul.us-retratos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.us-retratos li { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 6px; background: var(--us-folha); border: 2px solid var(--us-quadro); box-shadow: 3px 3px 0 var(--us-rosa); }
+.us-retratos li.us-vazio { grid-column: 1 / -1; box-shadow: none; border-style: dashed; }
+.danganronpa-rpg .window-content .us-retratos button.us-retrato-mini { width: 100%; height: 150px; padding: 0; border: 0; background: var(--us-reticula), #ece9f0; display: grid; place-items: center; font-size: 28px; color: var(--us-suave); }
+.us-retrato-mini img { max-width: 100%; max-height: 100%; object-fit: contain; border: 0; }
+
+/* ===== Palco ===== */
+.us-palco .window-content { padding: 0; display: flex; flex-direction: column; background: #0d0b10; overflow: hidden; }
+.us-palco [data-application-part="cena"] { flex: 1; min-height: 0; display: flex; }
+.us-palco [data-application-part="controles"] { flex: none; max-height: 45%; overflow-y: auto; background: var(--us-papel); border-top: 3px solid var(--us-rosa); }
+.us-palco-moldura { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+.us-palco-cena { position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size; background: #111; user-select: none; }
+.us-palco-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.us-palco-fundo.vazio { background: repeating-linear-gradient(115deg, #17141c 0 28px, #1d1922 28px 56px); }
+.us-palco-trama { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(0,0,0,.35) 1px, transparent 1.4px) 0 0 / 6px 6px;
+  mask: linear-gradient(180deg, #000 0, transparent 22%, transparent 70%, #000 100%); -webkit-mask: linear-gradient(180deg, #000 0, transparent 22%, transparent 70%, #000 100%); }
+.us-palco-lugar { position: absolute; top: 3.2cqw; left: 0; z-index: 4; padding: .5cqw 3cqw .5cqw 2cqw; background: var(--us-quadro); transform: skewX(var(--us-inclina)); transform-origin: left; box-shadow: .6cqw 0 0 var(--us-rosa); }
+.us-palco-lugar span { display: block; transform: skewX(12deg); color: #fff; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; font-size: clamp(12px, 2cqw, 26px); }
+.us-palco-modo { position: absolute; top: 3.4cqw; right: 2cqw; z-index: 4; padding: .3cqw 1.2cqw; background: var(--us-amarelo); color: #111; font-weight: 800; font-size: clamp(11px, 1.4cqw, 18px); transform: rotate(3deg); border: 2px solid #111; }
+.us-palco-dica { position: absolute; inset: 35% 15% auto; z-index: 3; text-align: center; color: #fff; font-size: clamp(13px, 1.8cqw, 22px); background: rgba(0,0,0,.6); padding: 1.2cqw; border: 2px dashed var(--us-rosa); }
+
+.us-retrato-palco { position: absolute; bottom: 0; left: var(--x); z-index: 2; margin: 0; height: calc(88% * var(--altura) / 100); transform: translateX(-50%); transition: filter .2s, transform .2s; filter: brightness(.62) saturate(.75) drop-shadow(0 0 .25cqw #000); pointer-events: none; }
+.us-retrato-palco img { height: 100%; width: auto; max-width: 42cqw; object-fit: contain; object-position: bottom; border: 0; display: block; }
+.us-retrato-palco figcaption { display: none; }
+.us-retrato-palco.falando { z-index: 3; filter: brightness(1) drop-shadow(0 0 .3cqw #000); }
+.us-retrato-palco.entra-esq { animation: us-entra-esq .32s cubic-bezier(.2,1.4,.4,1) both; }
+.us-retrato-palco.entra-dir { animation: us-entra-dir .32s cubic-bezier(.2,1.4,.4,1) both; }
+.us-retrato-palco.entra-meio { animation: us-entra-meio .32s cubic-bezier(.2,1.4,.4,1) both; }
+.us-retrato-palco.pula { animation: us-pula .28s ease-out; }
+@keyframes us-entra-esq { from { opacity: 0; transform: translateX(-90%); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes us-entra-dir { from { opacity: 0; transform: translateX(-10%); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes us-entra-meio { from { opacity: 0; transform: translateX(-50%) translateY(6%); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes us-pula { 0%, 100% { transform: translateX(-50%); } 40% { transform: translateX(-50%) translateY(-2.5%); } }
+
+.us-palco-caixa { position: absolute; left: 4%; right: 4%; bottom: 3.5%; z-index: 6; min-height: 22%; padding: 2.4cqw 3cqw 1.8cqw; cursor: pointer;
+  background: linear-gradient(100deg, var(--us-rosa) 0 .9cqw, transparent .9cqw), rgba(12,10,16,.9); border: .3cqw solid #fff; outline: .25cqw solid #000; box-shadow: .8cqw .8cqw 0 rgba(0,0,0,.55); }
+.us-palco-caixa[hidden] { display: none; }
+.us-palco-nome { position: absolute; top: 0; left: 3cqw; transform: translateY(-62%) skewX(var(--us-inclina)); padding: .35cqw 2.2cqw; background: var(--us-cor, var(--us-rosa)); border: .25cqw solid #fff; outline: .2cqw solid #000;
+  color: #fff; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(13px, 2.1cqw, 28px); text-shadow: .15cqw .15cqw 0 #000; }
+.us-palco-texto { margin: 0; color: #fff; font-size: clamp(14px, 2.15cqw, 30px); line-height: 1.45; white-space: pre-wrap; text-shadow: 0 .1cqw .2cqw #000; }
+.us-palco-caixa.narracao .us-palco-texto { color: #e9e6ee; font-style: italic; }
+.us-palco-caixa.efeito-pensamento .us-palco-texto { color: #9fd6ff; font-style: italic; }
+.us-palco-caixa.efeito-grito .us-palco-texto { font-size: clamp(16px, 2.8cqw, 38px); font-weight: 900; letter-spacing: .02em; }
+.us-palco-seta { position: absolute; right: 2cqw; bottom: 1cqw; color: var(--us-rosa); font-size: clamp(14px, 2cqw, 26px); opacity: 0; }
+.us-palco-caixa.pronta .us-palco-seta { opacity: 1; animation: us-seta 1s ease-in-out infinite; }
+@keyframes us-seta { 50% { transform: translateY(30%); } }
+.us-palco-cena.treme { animation: us-treme .4s linear; }
+@keyframes us-treme { 0%, 100% { transform: none; } 20% { transform: translate(-1%, .6%); } 40% { transform: translate(1%, -.6%); } 60% { transform: translate(-.6%, -.4%); } 80% { transform: translate(.6%, .4%); } }
+.us-palco-cena.impacto::after { content: ""; position: absolute; inset: 0; z-index: 9; background: #fff; pointer-events: none; animation: us-flash .35s ease-out forwards; }
+@keyframes us-flash { from { opacity: .85; } to { opacity: 0; } }
+
+/* Exploração: pontos que se pode examinar. */
+.danganronpa-rpg .window-content .us-ponto-palco { position: absolute; z-index: 5; min-height: 0; padding: 0; margin: 0; background: transparent; border: 2px dashed rgba(255, 210, 63, .85); border-radius: 4px; cursor: zoom-in; box-shadow: none; }
+.danganronpa-rpg .window-content .us-ponto-palco.oculto { border-color: transparent; }
+.danganronpa-rpg .window-content .us-ponto-palco:hover, .danganronpa-rpg .window-content .us-ponto-palco:focus-visible { background: rgba(255, 210, 63, .18); border: 2px solid var(--us-amarelo); color: inherit; }
+.us-ponto-palco span { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%) rotate(-2deg); white-space: nowrap; padding: 2px 8px; background: var(--us-amarelo); color: #111; border: 2px solid #111; font-weight: 800; font-size: clamp(11px, 1.3cqw, 17px); opacity: 0; transition: opacity .12s; pointer-events: none; }
+.us-ponto-palco:hover span, .us-ponto-palco:focus-visible span, .us-palco-cena.editando .us-ponto-palco span { opacity: 1; }
+.danganronpa-rpg .window-content .us-ponto-palco.achado { border-color: rgba(255,255,255,.5); cursor: help; }
+.us-ponto-palco.achado::after { content: "\f00c"; font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: 2px; right: 4px; color: #fff; text-shadow: 0 0 3px #000; font-size: clamp(10px, 1.2cqw, 16px); }
+.us-palco-cena.editando { cursor: crosshair; }
+.us-palco-cena.editando .us-ponto-palco { border: 2px solid var(--us-azul); cursor: pointer; }
+.us-ponto-palco.novo { position: absolute; z-index: 7; border: 2px dashed var(--us-azul); background: rgba(47, 140, 255, .18); pointer-events: none; }
+
+/* Controles */
+.us-palco-controles { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.us-palco-falar { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; }
+.danganronpa-rpg .window-content .us-palco-falar select { flex: 0 1 150px; }
+.danganronpa-rpg .window-content .us-palco-falar textarea { flex: 1 1 260px; min-height: 34px; height: 34px; resize: vertical; }
+.danganronpa-rpg .window-content button.us-forte { background: var(--us-rosa); border-color: var(--us-rosa); color: #fff; font-weight: 700; }
+.danganronpa-rpg .window-content button.ativa { background: var(--us-quadro); color: #fff; }
+.us-palco-narrador summary { cursor: pointer; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.us-palco-narrador summary em { font-weight: 600; text-transform: none; color: var(--us-rosa); margin-left: 6px; }
+.us-palco-narrador > * + * { margin-top: 6px; }
+.us-palco-elenco li { align-items: center; }
+.danganronpa-rpg .window-content .us-palco-elenco li select { flex: 0 1 140px; }
+.danganronpa-rpg .window-content .us-palco-narrador input[name="lugar"] { width: 170px; }
+.us-palco-roteiro .us-nota { flex: 1 1 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.danganronpa-rpg .window-content ol.us-historico { margin: 0; padding-left: 20px; max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.us-historico .narracao { font-style: italic; color: var(--us-suave); }
+
+/* Sem animação: tudo aparece de uma vez. */
+.us-sem-animacao *, .us-sem-animacao *::before, .us-sem-animacao *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .us-palco * { animation-duration: .01ms !important; transition: none !important; } }
