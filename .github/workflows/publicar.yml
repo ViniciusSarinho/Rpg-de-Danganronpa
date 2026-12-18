@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: for f in scripts/*.mjs; do node --check "$f"; done
-      - run: node --test testes/regras.test.mjs
+      - run: node --test testes/*.test.mjs
       - name: O sumário, o livro.json e o conteudo.json estão em dia com livro/*.md
         run: node ferramentas/montar.mjs && git diff --exit-code livro livro.json conteudo.json
   publicar:

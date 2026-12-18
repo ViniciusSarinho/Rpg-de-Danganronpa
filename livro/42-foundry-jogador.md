@@ -36,4 +36,16 @@
 | Falar no Palco | **Shift+L**. Escolha a expressão, escreva e aperte Enter. Mensagens em personagem no chat também aparecem |
 | Examinar o lugar | No Palco, em modo **Exploração**, clique no que quiser examinar. Achar um Monokuma escondido rende 1 Monocoin |
 | Ver o que já foi dito | Botão de histórico, no Palco |
+| Falar por voz | **Shift+V**. Ali você escolhe o microfone e quando ele abre |
+| Saber quem está ouvindo você | Olhe o canto da tela. Os nomes mudam quando você anda pelo mapa |
 | Continuar depois de morrer | O narrador combina com você. Se for como Monokub, ele desmarca **Vivo**, a ficha muda sozinha e ele mostra a você a página das regras |
+
+## A voz
+
+Se o narrador ligar a Voz, você conversa pelo próprio Foundry. Permita o microfone quando o navegador perguntar, e **use fone**.
+
+- **No mapa,** a distância conta. Chegue perto para cochichar e se afaste para não ser ouvido. Paredes e portas fechadas seguram a voz.
+- **No Palco e no Julgamento,** todos se ouvem.
+- **Na Noite,** só quem está na mesma cena particular. Fora de uma cena, só o narrador ouve você.
+
+O canto da tela mostra sempre quem ouve você. O narrador pode estar na lista mesmo quando você está longe de todos.

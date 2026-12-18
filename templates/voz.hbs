@@ -1,0 +1,42 @@
+<div class="us-ficha us-voz-corpo">
+  {{#unless seguro}}<div class="us-voz-aviso"><strong>O navegador bloqueou o microfone.</strong><p>Ele só libera a voz em endereço seguro. {{#if narra}}Abra o Foundry por https, ou por localhost neste computador. Os jogadores precisam do endereço https.{{else}}Peça ao narrador o endereço que começa com https.{{/if}}</p></div>{{/unless}}
+
+  {{#if c.ligada}}
+    {{#unless av}}<div class="us-voz-aviso"><strong>Falta o Áudio/Vídeo do Foundry.</strong><p>{{#if narra}}Clique em Ligar de novo e aceite recarregar.{{else}}O narrador precisa ligar. Depois, recarregue a página.{{/if}}</p>{{#if narra}}<button type="button" class="us-forte" data-action="ligar">Ligar de novo</button>{{/if}}</div>{{/unless}}
+    <p class="us-voz-resumo" data-voz-resumo aria-live="polite">{{resumo}}</p>
+    <label class="us-linha"><span>Meu microfone</span><select name="microfone">{{#each vozes}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <div class="us-barra"><button type="button" data-action="microfone"><i class="fa-solid fa-sliders"></i> Escolher microfone e fone</button></div>
+    {{#unless narra}}<p class="us-nota">Agora: {{agora}}. O narrador pode ouvir você mesmo numa cena particular. Use fone, para a sua caixa de som não devolver a voz dos outros.</p>{{/unless}}
+  {{else}}
+    {{#if narra}}<p>A voz usa o microfone do próprio Foundry e segue o jogo: distância no mapa, silêncio na Noite e cenas particulares.</p>
+    <div class="us-barra"><button type="button" class="us-forte" data-action="ligar" {{#unless seguro}}disabled{{/unless}}><i class="fa-solid fa-microphone"></i> Ligar a voz</button></div>
+    {{else}}<p class="us-vazio">O narrador ainda não ligou a voz.</p>{{/if}}
+  {{/if}}
+
+  {{#if narra}}{{#if c.ligada}}
+    {{#unless corta}}<div class="us-voz-aviso"><strong>Outro módulo cuida da voz.</strong><p>O volume segue as regras, mas o som ainda chega ao computador de quem não deveria ouvir. Para segredos, use a voz do próprio Foundry.</p></div>{{/unless}}
+    <h3>A mesa</h3>
+    <label class="us-linha"><span>Quem se ouve</span><select name="modo">{{#each modos}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    <p class="us-nota">{{dica}}{{#if auto}} <strong>Agora: {{agora}}.</strong>{{/if}}</p>
+    {{#if distancia}}<div class="us-barra">
+      <label class="us-linha"><span>Alcance, em metros</span><input type="number" name="alcance" value="{{c.alcance}}" min="3" max="100" step="1"></label>
+      <label class="us-linha us-vivo"><input type="checkbox" name="paredes" {{#if c.paredes}}checked{{/if}}> Paredes e portas fechadas seguram a voz</label>
+    </div>{{/if}}
+
+    <h3>Você</h3>
+    <div class="us-voz-eu">
+      <label class="us-linha"><span>Falo com</span><select name="fala">{{#each fala}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+      <label class="us-linha"><span>Ouço</span><select name="ouve">{{#each ouve}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></label>
+    </div>
+
+    <h3>Cenas particulares</h3>
+    {{#if cenas.length}}<ul class="us-lista">{{#each cenas}}<li class="{{#if dentro}}atual{{/if}}"><div><strong>Cena {{id}}</strong><p>{{gente}}</p></div>
+      {{#if dentro}}<button type="button" data-action="sair">Sair</button>{{else}}<button type="button" data-action="entrar" data-cena="{{id}}">Entrar</button>{{/if}}
+      <button type="button" class="us-mini" data-action="encerrar" data-cena="{{id}}">Encerrar</button></li>{{/each}}</ul>{{/if}}
+    {{#if jogadores.length}}<table class="us-tabela"><thead><tr><th>Jogador</th><th>Onde está</th><th>Microfone</th></tr></thead>
+      <tbody>{{#each jogadores}}<tr><td><strong>{{nome}}</strong></td><td><select data-jogador="{{id}}" aria-label="Cena de {{nome}}">{{#each cenas}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{nome}}</option>{{/each}}</select></td><td class="{{#if ruim}}us-voz-ruim{{/if}}">{{mic}}</td></tr>{{/each}}</tbody></table>
+    {{else}}<p class="us-vazio">Nenhum jogador conectado.</p>{{/if}}
+    <p class="us-nota">Quem está numa cena só ouve quem está nela e você. Os outros não recebem o som e, na Noite, nem ficam sabendo. Quando a Noite acaba, as cenas se encerram sozinhas.</p>
+    <div class="us-barra">{{#if cenas.length}}<button type="button" data-action="encerrarTodas">Encerrar todas as cenas</button>{{/if}}<button type="button" data-action="desligar">Desligar a voz</button></div>
+  {{/if}}{{/if}}
+</div>

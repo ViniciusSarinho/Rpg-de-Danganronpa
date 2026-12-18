@@ -59,3 +59,4 @@
 | **Ultimate Sortudo** | Um aluno comum sorteado para entrar na escola. O talento é a sorte |
 | **Vida** | O quanto o seu corpo aguenta |
 | **Vida Cotidiana e Vida Mortal** | As duas metades de um capítulo |
+| **Voz** | A conversa por microfone dentro do Foundry, que segue a distância no mapa e as cenas particulares |

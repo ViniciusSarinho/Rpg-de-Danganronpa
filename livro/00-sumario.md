@@ -75,7 +75,7 @@
 | [Lugares](38-lugares.md) | Como criar ambientes com os cinco sentidos, montar o mapa e fazer um lugar contar história. |
 | [O elenco do narrador](39-elenco.md) | Como criar e interpretar os alunos que nenhum jogador controla. |
 | [Primeira sessão](40-primeira-sessao.md) | O que decidir antes e um roteiro de três horas para começar. |
-| [O Foundry para quem narra](41-foundry-narrador.md) | O passo a passo do Painel e do Palco: preparar o mundo, conduzir a Noite, criar as pistas, explorar e controlar o julgamento. |
+| [O Foundry para quem narra](41-foundry-narrador.md) | O passo a passo do Painel, do Palco e da Voz: preparar o mundo, conduzir a Noite, criar as pistas, explorar e controlar o julgamento. |
 
 ## Consulta
 

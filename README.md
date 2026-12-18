@@ -4,7 +4,7 @@ Sistema para Foundry VTT (v12 e v13): RPG de mesa em d20, gratuito, sobre interp
 
 Projeto de fãs, sem ligação com a Spike Chunsoft. Danganronpa, Monokuma e os Monokubs pertencem aos seus donos. O repositório não traz imagens nem textos dos jogos.
 
-**Situação:** versão 0.4.0, para testes. Ainda não foi jogada numa mesa.
+**Situação:** versão 0.5.0, para testes. Ainda não foi jogada numa mesa.
 
 ## Ler o livro
 
@@ -18,7 +18,17 @@ Na tela inicial, abra **Game Systems**, clique em **Install System** e cole em *
 https://github.com/ViniciusSarinho/Rpg-de-Danganronpa/releases/latest/download/system.json
 ```
 
-Depois crie um mundo com o sistema **Danganronpa RPG** e aceite criar o livro, os dons e as tabelas. Shift+J abre o Painel do Jogo da Matança. Shift+L abre o **Palco**, a cena como light novel.
+Depois crie um mundo com o sistema **Danganronpa RPG** e aceite criar o livro, os dons e as tabelas. Shift+J abre o Painel do Jogo da Matança. Shift+L abre o **Palco**, a cena como light novel. Shift+V abre a **Voz**.
+
+## Voz por proximidade
+
+A voz usa o Áudio/Vídeo do próprio Foundry, sem outro programa. No mapa, o volume segue a distância, com paredes. No Palco e no Julgamento, todos se ouvem. Na Noite, só quem está na mesma cena particular. O som não é enviado a quem não deve ouvir.
+
+O navegador só libera o microfone em endereço **https** ou em `localhost`. Para hospedar em casa, um túnel como o Cloudflare Tunnel resolve. O passo a passo está em [O Foundry para quem narra](livro/41-foundry-narrador.md).
+
+A voz foi testada com som simulado entre três janelas, no código das versões 12 e 13. Falta o teste com pessoas, em computadores e redes diferentes. Com o LiveKit ou outro módulo de voz, só o volume muda: o som ainda chega a todos os computadores.
+
+**Quem usou a versão 0.4:** o mundo continua funcionando. Só as páginas do Foundry mudaram no livro.
 
 **Quem usou a versão 0.3:** o mundo continua funcionando. Para ler o livro novo (capítulos renumerados, Monokubs na parte do narrador), apague o diário e as tabelas e importe de novo pela aba Narrador do Painel.
 
@@ -43,6 +53,7 @@ Depois crie um mundo com o sistema **Danganronpa RPG** e aceite criar o livro, o
 13. Desmarcar **Vivo**, criar um Monokub próprio e chamar o Exisal.
 14. Pôr retratos na aba **Visual**, abrir o **Palco** para todos e falar por ele: expressões, grito, pensamento, roteiro com clique na caixa.
 15. Levar um Local ao Palco, criar pontos com **Editar pontos** e clicar como jogador: olhar, Monokuma escondido e pista.
+16. Com três pessoas e fones, ligar a **Voz**: afastar os tokens, fechar uma porta, abrir o Palco e fazer uma cena particular na Noite. Quem está fora não pode ouvir nada.
 
 Achou um erro? Abra uma *issue* com a versão do Foundry, o que você fez e o texto vermelho do console (F12).
 
@@ -54,6 +65,7 @@ Achou um erro? Abra uma *issue* com a versão do Foundry, o que você fez e o te
 | Frases e ambientes sorteados | `scripts/conteudo.mjs` |
 | Números (graus, limites, ações) | `scripts/regras.mjs`, depois `node testes/simular.mjs` para ver as chances |
 | Atributos, perícias, condições, fases e Monokubs | `scripts/config.mjs` |
+| Quem ouve quem na voz | `scripts/quem-ouve.mjs` |
 | Cores e aparência | `styles/danganronpa.css` |
 
 O sumário, o `livro.json` e o `conteudo.json` são gerados. Não edite à mão.

@@ -1,7 +1,7 @@
 <!-- narrador -->
 # O Foundry para quem narra
 
-> O passo a passo do Painel e do Palco: preparar o mundo, conduzir a Noite, criar as pistas, explorar e controlar o julgamento.
+> O passo a passo do Painel, do Palco e da Voz: preparar o mundo, conduzir a Noite, criar as pistas, explorar e controlar o julgamento.
 
 ## Preparar
 
@@ -26,6 +26,7 @@
 | Mostrar a cena como light novel | **Palco** (Shift+L ou o ícone de máscaras na barra de cena) |
 | Sortear evento, pergunta, presente, motivo ou surpresa da Noite | Aba **Narrador** do Painel |
 | Mudar de fase | Aba **Capítulo** do Painel |
+| Conversar por voz e fazer cenas particulares | **Voz** (Shift+V ou o ícone de microfone na barra de cena) |
 
 ## A Noite
 
@@ -75,7 +76,41 @@ O Palco mostra a cena como nos jogos: o fundo, os retratos de quem está em cena
 
 **Pontos de pista.** Ao clicar, todos leem o texto do ponto. Se o ponto entrega a pista sem rolagem, ela vai direto para quem clicou primeiro. Se não, você recebe um aviso com a DT: peça a rolagem e entregue pela ficha do Local. Os textos e as pistas ficam só no Local: a turma vê apenas onde os pontos estão.
 
-**Durante a Noite**, deixe o Palco fechado para todos e abra só para você, ou use o chat sussurrado. A Noite é particular.
+**Durante a Noite**, deixe o Palco fechado para todos e abra só para você. Use uma cena particular da **Voz** ou o chat sussurrado. A Noite é particular.
+
+## A Voz
+
+A mesa pode conversar pelo próprio Foundry. O sistema decide quem ouve quem, conforme o momento do jogo.
+
+| Momento | Quem se ouve |
+| --- | --- |
+| Vida Cotidiana e Investigação | Pela distância entre os tokens no mapa |
+| Palco aberto para todos e Julgamento | Todos, no mesmo volume |
+| Noite | Só quem está na mesma cena particular |
+| Você | Ouve todos e fala com todos, até escolher outra coisa |
+
+**A distância.** Até 2 metros, o volume é cheio. Depois ele cai, até sumir no alcance, que começa em 10 metros e você pode mudar. Paredes e portas fechadas seguram a voz. Quem não tem token no mapa ouve e é ouvido normalmente. Cada jogador precisa ter o próprio aluno escolhido como personagem, e o token dele no mapa.
+
+### Ligar
+
+1. Abra o Foundry por um endereço que comece com **https**. O navegador só libera o microfone assim. No seu próprio computador, **localhost** também serve.
+2. Abra a **Voz** com **Shift+V** e clique em **Ligar a voz**. Na primeira vez, o Foundry pede para recarregar.
+3. Cada pessoa permite o microfone quando o navegador perguntar. Na tabela da Voz, você vê quem está pronto.
+4. Combine fones de ouvido. Sem fone, a caixa de som de um jogador devolve a voz dos outros.
+
+**Sem https?** Quem hospeda em casa pode usar um túnel gratuito, como o [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). Ele dá um endereço https temporário para o seu Foundry. Serviços pagos de hospedagem já vêm com https.
+
+### Cenas particulares
+
+1. Na tabela da Voz, escolha a cena de cada jogador, de **A** a **F**. Quem está na mesma letra se ouve.
+2. Clique em **Entrar** para falar só com aquela cena, e em **Sair** para voltar a todos.
+3. Clique em **Encerrar** quando a cena acabar. Quando a Noite termina, todas se encerram sozinhas.
+
+O som de uma cena particular não é enviado ao computador de quem está fora, e na Noite nada mostra aos outros que ela existe. Em **Falo com** e **Ouço**, você também pode escolher uma só pessoa.
+
+**Quem você escuta sabe disso.** No canto da tela, cada jogador vê os nomes de quem o ouve naquele momento, inclusive o seu.
+
+**Se algo falhar.** Em algumas redes, o navegador não consegue ligar duas pessoas. O canto da tela mostra "Sem conexão de voz" com o nome. Tente outra rede ou use outro programa de voz naquela sessão. Para a Noite, confira antes do jogo, com duas pessoas, se a cena particular ficou mesmo particular.
 
 ## Fim do capítulo
 

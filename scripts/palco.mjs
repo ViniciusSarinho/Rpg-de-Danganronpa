@@ -85,6 +85,7 @@ export const palco = {
   aoMudar(novo) {
     const antes = this.aberto;
     this.aberto = !!novo?.aberto;
+    if (this.aberto !== antes && game.ready) game.danganronpa.voz.mudou();
     if (this.aberto && !antes && !game.user.isGM) return this.abrir();
     if (!this.aberto && antes && !game.user.isGM) return this.app?.close();
     if (this.app?.rendered) this.app.render({ parts: ["cena", "controles"] });
@@ -189,6 +190,7 @@ export class Palco extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "Palco", icon: "fa-solid fa-masks-theater", resizable: true },
     position: { width: 980, height: 720 },
     actions: {
+      voz() { return game.danganronpa.voz.abrir(); },
       caixa() { return this.cliqueNaCaixa(); },
       ponto(_e, alvo) { return this.cliqueNoPonto(alvo.dataset.id); },
       telaCheia() { return this.alternarTelaCheia(); },

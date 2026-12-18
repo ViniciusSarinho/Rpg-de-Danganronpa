@@ -2,7 +2,7 @@
   "id": "danganronpa-rpg",
   "title": "Danganronpa RPG (projeto de fãs)",
   "description": "<p>RPG de mesa em d20 feito por fãs, gratuito, voltado à interpretação entre jogadores: vida na escola, assassinato, investigação e Julgamento de Classe. Sem ligação com a Spike Chunsoft.</p>",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "authors": [{ "name": "ViniciusSarinho" }],
   "compatibility": { "minimum": "12", "verified": "13" },
   "esmodules": ["scripts/danganronpa.mjs"],

@@ -23,7 +23,10 @@ export const mesa = {
   get estado() { return foundry.utils.mergeObject(ESTADO_INICIAL(), game.settings.get(ID, "mesa") ?? {}, { inplace: false }); },
 
   registrar() {
-    game.settings.register(ID, "mesa", { scope: "world", config: false, type: Object, default: ESTADO_INICIAL(), onChange: () => painel?.rendered && painel.render() });
+    game.settings.register(ID, "mesa", { scope: "world", config: false, type: Object, default: ESTADO_INICIAL(), onChange: () => {
+      if (painel?.rendered) painel.render();
+      if (game.ready) game.danganronpa.voz.mudou();
+    } });
   },
   escutar() {
     game.socket.on(CANAL, (pedido, remetente) => {
@@ -364,6 +367,7 @@ export class Painel extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "Painel do Jogo da Matança", icon: "fa-solid fa-scale-balanced", resizable: true }, position: { width: 700, height: 760 },
     actions: {
       ...protegidas,
+      voz() { return game.danganronpa.voz.abrir(); },
       aba(_e, alvo) { this.abaAtual = alvo.dataset.aba; return this.render(); },
       async mao() { const a = await quemAge("Quem levanta a mão?"); if (a) return mesa.pedir("mao", { ator: a.id }); },
       passar() {
